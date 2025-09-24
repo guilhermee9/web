@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <header>
+        <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="style.css">
+        <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
+        <script src="js/firebase-config.js" defer></script>
+        <script src="js/main.js"></script>
+    </header>
+    <div class="sidebar" id="mySidebar">
+        <a href="#" onclick="closeMenu()"><span class="menu-icon close-icon">&#9776;</span></a>
+        <a href="agendamentos.html">Agendamentos</a>
+        <a href="atendimento.html">Atendimento</a>
+        <a href="catalogo.html">Catalogo</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="orcamento.html">Orçamento</a>
+    </div>
+
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Novo Orçamento</h2>
+        <form action="orcamento_action.php" method="POST">
+            <div class="form-grid">
+                <div>
+                    <label for="idCliente">Cliente:</label>
+                    <select id="idCliente" name="idCliente" required>
+                        <option value="1">João da Silva</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="dataValidade">Data de Validade:</label>
+                    <input type="date" id="dataValidade" name="dataValidade" required>
+                </div>
+            </div>
+
+            <hr>
+            <h3>Itens do Orçamento</h3>
+
+            <div id="add-item-form" class="form-grid">
+                <div>
+                    <label for="itemCatalogo">Item:</label>
+                    <select id="itemCatalogo">
+                        <option value="1" data-preco="150.00">Troca de óleo do motor</option>
+                        <option value="2" data-preco="80.00">Alinhamento e Balanceamento</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="quantidade">Quantidade:</label>
+                    <input type="number" id="quantidade" value="1" min="1">
+                </div>
+            </div>
+            <button type="button" onclick="adicionarItem()" class="item-actions"
+                style="background-color: #28a745;">Adicionar Item</button>
+
+            <div id="itens-orcamento">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Qtd</th>
+                            <th>Vlr. Unit.</th>
+                            <th>Subtotal</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="total">
+                Valor Total: R$ <span id="valorTotal">0.00</span>
+            </div>
+
+            <input type="hidden" name="itensJSON" id="itensJSON">
+            <button type="submit" class="main-action">Gerar Orçamento</button>
+        </form>
+    </div>
+
+    <script>
+        let itens = [];
+
+        function adicionarItem() {
+            const select = document.getElementById('itemCatalogo');
+            const selectedOption = select.options[select.selectedIndex];
+            const quantidade = document.getElementById('quantidade').value;
+
+            const item = {
+                id: selectedOption.value,
+                descricao: selectedOption.text,
+                qtd: parseFloat(quantidade),
+                valorUnitario: parseFloat(selectedOption.dataset.preco)
+            };
+
+            itens.push(item);
+            atualizarTabela();
+        }
+
+        function removerItem(index) {
+            itens.splice(index, 1);
+            atualizarTabela();
+        }
+
+        function atualizarTabela() {
+            const tbody = document.querySelector("#itens-orcamento tbody");
+            tbody.innerHTML = '';
+            let valorTotal = 0;
+
+            itens.forEach((item, index) => {
+                const subtotal = item.qtd * item.valorUnitario;
+                valorTotal += subtotal;
+                const tr = `
+                <tr>
+                    <td>${item.descricao}</td>
+                    <td>${item.qtd}</td>
+                    <td>${item.valorUnitario.toFixed(2)}</td>
+                    <td>${subtotal.toFixed(2)}</td>
+                    <td><button type="button" onclick="removerItem(${index})" class="item-actions" style="background-color: #dc3545;">Remover</button></td>
+                </tr>
+            `;
+                tbody.innerHTML += tr;
+            });
+
+            document.getElementById('valorTotal').innerText = valorTotal.toFixed(2);
+            document.getElementById('itensJSON').value = JSON.stringify(itens);
+        }
+    </script>
+
+</body>
+
+</html>

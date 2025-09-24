@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <header>
+        <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="style.css">
+        <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
+        <script src="js/firebase-config.js" defer></script>
+        <script src="js/main.js"></script>
+    </header>
+    <div class="sidebar" id="mySidebar">
+        <a href="#" onclick="closeMenu()"><span class="menu-icon close-icon">&#9776;</span></a>
+        <a href="agendamentos.html">Agendamentos</a>
+        <a href="atendimento.html">Atendimento</a>
+        <a href="catalogo.html">Catalogo</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="orcamento.html">Orçamento</a>
+    </div>
+
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Finalizar Atendimento</h2>
+        <form action="atendimento_action.php" method="POST">
+            <input type="hidden" name="idAgendamento" value="1">
+            <p><strong>Cliente:</strong> João da Silva</p>
+            <p><strong>Problema Reportado:</strong> Barulho no motor.</p>
+
+            <div>
+                <label for="solucao">Solução Aplicada:</label>
+                <textarea id="solucao" name="solucao" rows="3" required></textarea>
+            </div>
+            <div>
+                <label for="observacoes">Observações Adicionais:</label>
+                <textarea id="observacoes" name="observacoes" rows="3"></textarea>
+            </div>
+            <div>
+                <label for="status">Status:</label>
+                <select id="status" name="status">
+                    <option value="Finalizado">Finalizado</option>
+                    <option value="Em andamento">Em andamento</option>
+                    <option value="Aguardando peça">Aguardando peça</option>
+                </select>
+            </div>
+
+            <hr>
+            <h3>Itens e Serviços Utilizados</h3>
+            <div id="itens-atendimento">
+            </div>
+            <div class="total">
+                Valor Total: R$ <span id="valorTotal">0.00</span>
+            </div>
+
+            <input type="hidden" name="itensJSON" id="itensJSON">
+            <button type="submit" class="main-action">Finalizar e Gerar Recibo</button>
+        </form>
+    </div>
+
+</body>
+
+</html>

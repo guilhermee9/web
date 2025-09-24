@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <header>
+        <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="style.css">
+        <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
+        <script src="js/firebase-config.js" defer></script>
+        <script src="js/main.js"></script>
+    </header>
+    <div class="sidebar" id="mySidebar">
+        <a href="#" onclick="closeMenu()"><span class="menu-icon close-icon">&#9776;</span></a>
+        <a href="agendamentos.html">Agendamentos</a>
+        <a href="atendimento.html">Atendimento</a>
+        <a href="catalogo.html">Catalogo</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="orcamento.html">Orçamento</a>
+    </div>
+
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Cadastro de Item no Catálogo</h2>
+        <form action="catalogo_action.php" method="POST">
+            <input type="hidden" name="idCatalogoItem" id="idCatalogoItem">
+            <div>
+                <label for="descricao">Descrição do Item/Serviço:</label>
+                <input type="text" id="descricao" name="descricao" required>
+            </div>
+            <div>
+                <label for="precoSugerido">Preço Sugerido (R$):</label>
+                <input type="number" step="0.01" id="precoSugerido" name="precoSugerido">
+            </div>
+            <button type="submit" name="acao" value="cadastrar">Salvar Item</button>
+        </form>
+
+        <div class="item-list">
+            <h2>Itens do Catálogo</h2>
+            <div class="item">
+                <span>Troca de óleo do motor</span>
+                <span>R$ 150,00</span>
+            </div>
+            <div class="item">
+                <span>Alinhamento e Balanceamento</span>
+                <span>R$ 80,00</span>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
