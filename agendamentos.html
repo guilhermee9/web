@@ -2,70 +2,75 @@
 <html lang="pt-br">
 
 <head>
-    <header>
-        <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="style.css">
-        <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
-        <script src="js/firebase-config.js" defer></script>
-        <script src="js/main.js"></script>
-    </header>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamentos</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js" defer></script>
+</head>
+
+<body>
     <div class="sidebar" id="mySidebar">
-        <a href="#" onclick="closeMenu()"><span class="menu-icon close-icon">&#9776;</span></a>
+        <a href="javascript:void(0)" class="close-btn" onclick="toggleMenu()">&times;</a>
         <a href="agendamentos.html">Agendamentos</a>
         <a href="atendimento.html">Atendimento</a>
-        <a href="catalogo.html">Catalogo</a>
+        <a href="catalogo.html">Catálogo</a>
         <a href="clientes.html">Clientes</a>
         <a href="orcamento.html">Orçamento</a>
     </div>
 
-</head>
+    <div id="main-content">
+        <header>
+            <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+            <h2>Agendamentos</h2>
+        </header>
 
-<body>
+        <div class="container">
+            <h2>Novo Agendamento</h2>
+            <form action="agendamento_action.php" method="POST">
+                <div>
+                    <label for="idCliente">Cliente:</label>
+                    <select id="idCliente" name="idCliente" required>
+                        <option value="1">João da Silva</option>
+                        <option value="2">Maria Oliveira</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="dataHora">Data e Hora:</label>
+                    <input type="datetime-local" id="dataHora" name="dataHora" required>
+                </div>
+                <div>
+                    <label for="problema">Problema/Motivo:</label>
+                    <textarea id="problema" name="problema" rows="3" required></textarea>
+                </div>
+                <div>
+                    <label for="status">Status:</label>
+                    <select id="status" name="status" required>
+                        <option value="Agendado">Agendado</option>
+                        <option value="Cancelado">Cancelado</option>
+                        <option value="Concluído">Concluído</option>
+                    </select>
+                </div>
+                <button type="submit" name="acao" value="criar">Salvar Agendamento</button>
+            </form>
 
-    <div class="container">
-        <h2>Novo Agendamento</h2>
-        <form action="agendamento_action.php" method="POST">
-            <div>
-                <label for="idCliente">Cliente:</label>
-                <select id="idCliente" name="idCliente" required>
-                    <option value="1">João da Silva</option>
-                    <option value="2">Maria Oliveira</option>
-                </select>
-            </div>
-            <div>
-                <label for="dataHora">Data e Hora:</label>
-                <input type="datetime-local" id="dataHora" name="dataHora" required>
-            </div>
-            <div>
-                <label for="problema">Problema/Motivo:</label>
-                <textarea id="problema" name="problema" rows="3" required></textarea>
-            </div>
-            <div>
-                <label for="status">Status:</label>
-                <select id="status" name="status" required>
-                    <option value="Agendado">Agendado</option>
-                    <option value="Cancelado">Cancelado</option>
-                    <option value="Concluído">Concluído</option>
-                </select>
-            </div>
-            <button type="submit" name="acao" value="criar">Salvar Agendamento</button>
-        </form>
-
-        <div class="appointment-list">
-            <h2>Próximos Agendamentos</h2>
-            <div class="appointment-item">
-                <p><strong>Cliente:</strong> João da Silva</p>
-                <p><strong>Data:</strong> 25/09/2025 10:00</p>
-                <p><strong>Problema:</strong> Barulho no motor.</p>
-                <p><strong>Status:</strong> Agendado</p>
-                <button style="width: auto; padding: 8px; background-color: #17a2b8;">Converter em Atendimento</button>
+            <div class="appointment-list">
+                <h2>Próximos Agendamentos</h2>
+                <div class="appointment-item">
+                    <p><strong>Cliente:</strong> João da Silva</p>
+                    <p><strong>Data:</strong> 25/09/2025 10:00</p>
+                    <p><strong>Problema:</strong> Barulho no motor.</p>
+                    <p><strong>Status:</strong> Agendado</p>
+                    <button style="width: auto; padding: 8px; background-color: #17a2b8;">Converter em
+                        Atendimento</button>
+                </div>
             </div>
         </div>
     </div>
 
+    <script src="js/main.js"></script>
 </body>
 
 </html>

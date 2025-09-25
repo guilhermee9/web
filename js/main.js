@@ -1,10 +1,14 @@
-
 function toggleMenu() {
-    sidebar = document.getElementById("mySidebar");
-    sidebar.classList.toggle("active");
-}
+    const sidebar = document.getElementById("mySidebar");
+    const mainContent = document.getElementById("main-content");
 
-function closeMenu() {
-    sidebar = document.getElementById("mySidebar");
-    sidebar.classList.remove("active");
+    if (sidebar.style.width === "250px") {
+        // Fecha o menu
+        sidebar.style.width = "0";
+        mainContent.style.marginLeft = "0";
+    } else {
+        // Abre o menu
+        sidebar.style.width = "250px";
+        mainContent.style.marginLeft = "250px";
+    }
 }
