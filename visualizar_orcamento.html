@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Orçamento</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        /* Estilos adicionais para a página de visualização */
+        #orcamento-container {
+            border: 1px solid #ccc;
+            padding: 25px;
+            background-color: white;
+        }
+
+        .orcamento-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .orcamento-header h2 {
+            margin: 0;
+        }
+
+        .orcamento-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .actions-bar {
+            margin-top: 30px;
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="main-content">
+        <header>
+            <h2>Detalhes do Orçamento</h2>
+        </header>
+
+        <div class="container">
+            <div id="orcamento-container">
+                <div class="orcamento-header">
+                    <h2>Proposta de Orçamento</h2>
+                    <p>Documento gerado em: <span id="data-geracao">--/--/----</span></p>
+                </div>
+
+                <div class="orcamento-info">
+                    <div>
+                        <strong>Cliente:</strong><br>
+                        <span id="cliente-nome">Carregando...</span>
+                    </div>
+                    <div>
+                        <strong>Data do Orçamento:</strong><br>
+                        <span id="data-orcamento">--/--/----</span>
+                    </div>
+                    <div>
+                        <strong>Status:</strong><br>
+                        <span id="orcamento-status">Carregando...</span>
+                    </div>
+                </div>
+
+                <h3>Itens e Serviços</h3>
+                <div class="table-responsive">
+                    <table id="itens-orcamento">
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>Qtd</th>
+                                <th>Vlr. Unit.</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itens-orcamento-body">
+                        </tbody>
+                    </table>
+                </div>
+
+                <hr style="margin-top: 25px;">
+                <h3>Mão de Obra</h3>
+                <p>Horas Estimadas: <span id="horas-mo">0</span>h</p>
+                <p><strong>Valor da Mão de Obra: R$ <span id="valor-mo">0.00</span></strong></p>
+
+                <div class="total" style="margin-top: 30px; font-size: 1.5em;">
+                    Valor Total do Orçamento: R$ <span id="valor-total">0.00</span>
+                </div>
+            </div>
+
+            <div class="actions-bar">
+                <button id="gerar-pdf-btn" class="main-action">Gerar PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js" defer></script>
+    <script src="js/visualizar_orcamento.js" defer></script>
+</body>
+
+</html>

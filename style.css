@@ -309,13 +309,18 @@ th {
     transition: max-height 0.7s ease-in-out;
 }
 
-/* Classe para quando a lista estiver oculta */
-#lista-clientes-wrapper.lista-oculta {
+.lista-oculta {
     max-height: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-    border: none;
+    padding-top: 0 !important;
+    /* !important garante a sobreposição */
+    padding-bottom: 0 !important;
+    margin-top: 0 !important;
+    border-width: 0 !important;
+    overflow: hidden;
+    /* Essencial para o efeito de recolher */
+    /* A animação de transição já está no elemento base, o que é o correto. */
 }
+
 
 /* Estilo do campo de busca */
 #campo-busca {
@@ -436,4 +441,86 @@ th {
 
 .suggestion-item:hover {
     background-color: #f1f1f1;
+}
+
+a.item-actions {
+    display: inline-block;
+    /* Faz o link respeitar padding e margens corretamente */
+    text-decoration: none;
+    /* Remove o sublinhado */
+    color: white !important;
+    /* Força a cor do texto a ser branca */
+    text-align: center;
+    line-height: 1.5;
+    /* Alinha o texto verticalmente de forma mais consistente */
+}
+
+.orcamento-card {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e9ecef;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    /* Espaçamento entre as seções do card */
+}
+
+.agendamento-card {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e9ecef;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-header .card-title {
+    font-size: 1.15em;
+    font-weight: bold;
+    color: #333;
+    margin: 0;
+}
+
+.card-header .card-status {
+    font-size: 0.9em;
+    padding: 3px 8px;
+    border-radius: 12px;
+    background-color: #ffc107;
+    /* Amarelo para 'Pendente' */
+    color: #333;
+}
+
+/* Usaremos Grid para organizar os detalhes de forma limpa */
+.card-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    /* Duas colunas */
+    gap: 10px;
+    font-size: 0.9em;
+    color: #555;
+    border-top: 1px solid #f1f1f1;
+    border-bottom: 1px solid #f1f1f1;
+    padding: 12px 0;
+}
+
+.card-details strong {
+    display: block;
+    color: #333;
+    margin-bottom: 2px;
+}
+
+.card-actions {
+    text-align: right;
+    /* Alinha o botão "Ver" à direita */
+}
+
+/* Garantindo que o botão dentro do card se comporte bem */
+.card-actions .item-actions {
+    width: auto;
+    padding: 6px 18px;
 }

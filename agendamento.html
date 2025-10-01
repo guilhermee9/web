@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamentos</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js" defer></script>
+</head>
+
+<body>
+    <div class="sidebar" id="mySidebar">
+        <a href="javascript:void(0)" class="close-btn" onclick="toggleMenu()">&times;</a>
+        <a href="agendamento.html">Agendamentos</a>
+        <a href="atendimento.html">Atendimento</a>
+        <a href="catalogo.html">Catálogo</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="orcamento.html">Orçamento</a>
+    </div>
+
+    <div id="main-content">
+        <header>
+            <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+            <h2>Agendamentos</h2>
+        </header>
+
+        <div class="container">
+            <button type="button" id="toggle-form-btn" class="main-action">Novo Agendamento</button>
+
+            <div id="form-agendamento-wrapper" class="lista-oculta" style="margin-top: 20px;">
+                <h2>Criar Novo Agendamento</h2>
+                <form id="agendamento-form">
+                    <label for="cliente-search-input">
+                        Cliente:
+                        <button type="button" id="add-new-client-btn" class="inline-add-btn">+</button>
+                    </label>
+                    <div class="autocomplete-wrapper">
+                        <input type="text" id="cliente-search-input" placeholder="Digite para buscar um cliente..."
+                            autocomplete="off" required>
+                        <input type="hidden" id="selected-cliente-id">
+                        <div id="cliente-suggestions" class="suggestions-list"></div>
+                    </div>
+
+                    <div>
+                        <label for="dataHora">Data e Hora:</label>
+                        <input type="datetime-local" id="dataHora" name="dataHora" required>
+                    </div>
+
+                    <div>
+                        <label for="problema">Problema / Motivo:</label>
+                        <textarea id="problema" name="problema" rows="3" required></textarea>
+                    </div>
+
+                    <div>
+                        <label for="status">Status:</label>
+                        <select id="status" name="status" required>
+                            <option value="Agendado" selected>Agendado</option>
+                            <option value="Confirmado">Confirmado</option>
+                            <option value="Cancelado">Cancelado</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="main-action" style="margin-top: 15px;">Salvar Agendamento</button>
+                </form>
+            </div>
+            <hr style="margin-top: 30px;">
+            <h2>Próximos Agendamentos</h2>
+
+            <div id="agendamentos-list-container">
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/agendamento.js" defer></script>
+</body>
+
+</html>

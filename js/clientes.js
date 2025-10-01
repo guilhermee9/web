@@ -120,8 +120,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // --- EVENT LISTENERS ---
 
     // Botão de expandir/recolher
-    toggleListBtn.addEventListener('click', () => {
-        listaWrapper.classList.toggle('lista-oculta');
+    toggleFormBtn.addEventListener('click', () => {
+        formWrapper.classList.toggle('lista-oculta');
     });
 
     // Campo de busca (aciona a cada letra digitada)

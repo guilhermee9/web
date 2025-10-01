@@ -221,20 +221,47 @@ document.addEventListener('DOMContentLoaded', function () {
         );
 
         let html = '';
-        orcamentosFiltrados.forEach(orc => {
-            const data = orc.dataOrcamento ? orc.dataOrcamento.toDate().toLocaleDateString('pt-BR') : 'N/A';
-            let maoDeObraInfo = '';
-            if (orc.maoDeObraValor > 0) {
-                maoDeObraInfo = ` | M.O.: R$ ${orc.maoDeObraValor.toFixed(2)}`;
-            }
+        if (orcamentosFiltrados.length > 0) {
+            orcamentosFiltrados.forEach(orc => {
+                const data = orc.dataOrcamento ? orc.dataOrcamento.toDate().toLocaleDateString('pt-BR') : 'N/A';
+                const valorTotal = (orc.valorTotal || 0).toFixed(2);
+                const valorMO = (orc.maoDeObraValor || 0).toFixed(2);
 
-            html += `
-                <div class="client-item">
-                    <span>${data} - ${orc.clienteNome} (Total: R$ ${orc.valorTotal.toFixed(2)}${maoDeObraInfo}) - ${orc.status}</span>
-                    <div><button class="item-actions" style="background-color: #17a2b8;">Ver</button></div>
+                html += `
+                <div class="orcamento-card">
+                    <div class="card-header">
+                        <h3 class="card-title">${orc.clienteNome}</h3>
+                    </div>
+
+                    <div class="card-details">
+                        <div>
+                            <strong>Data:</strong>
+                            <span>${data}</span>
+                        </div>
+                        <div>
+                            <strong>Status:</strong>
+                            <span class="card-status">${orc.status}</span>
+                        </div>
+                        <div>
+                            <strong>Mão de Obra:</strong>
+                            <span>R$ ${valorMO}</span>
+                        </div>
+                        <div>
+                            <strong>Valor Total:</strong>
+                            <span>R$ ${valorTotal}</span>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                         <a href="visualizar_orcamento.html?id=${orc.id}" target="_blank" class="item-actions" style="background-color: #17a2b8; text-decoration: none;">Ver</a>
+                    </div>
                 </div>
             `;
-        });
+            });
+        } else {
+            html = '<p style="text-align: center; color: #777;">Nenhum orçamento encontrado.</p>';
+        }
+
         orcamentoListContainer.innerHTML = html;
     };
 
