@@ -1,4 +1,4 @@
-// js/clientes.js (versão aprimorada com busca e filtro)
+// js/clientes.js (versão com formulário e lista expansíveis)
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -6,22 +6,25 @@ document.addEventListener('DOMContentLoaded', function () {
     const db = firebase.firestore();
     const clientesCollection = db.collection('clientes');
     const clienteForm = document.getElementById('cliente-form');
+
+    // Referências para o formulário expansível
+    const toggleFormBtn = document.getElementById('toggle-form-btn');
+    const formWrapper = document.getElementById('form-cliente-wrapper');
+
+    // Referências da lista expansível
     const clientListContainer = document.getElementById('client-list-container');
     const toggleListBtn = document.getElementById('toggle-list-btn');
     const listaWrapper = document.getElementById('lista-clientes-wrapper');
     const campoBusca = document.getElementById('campo-busca');
     const filtroAlfabetoContainer = document.getElementById('filtro-alfabeto');
 
-    let todosClientes = []; // Array para guardar os clientes em cache
+    let todosClientes = [];
     let filtroLetraAtiva = '';
 
     // --- FUNÇÕES PRINCIPAIS ---
 
-    // Função para renderizar a lista de clientes na tela
     const renderizarClientes = () => {
         const termoBusca = campoBusca.value.toLowerCase();
-
-        // 1. Filtra os clientes
         const clientesFiltrados = todosClientes.filter(cliente => {
             const correspondeLetra = filtroLetraAtiva ? cliente.nome.toLowerCase().startsWith(filtroLetraAtiva) : true;
             const correspondeBusca = termoBusca ?
@@ -30,7 +33,6 @@ document.addEventListener('DOMContentLoaded', function () {
             return correspondeLetra && correspondeBusca;
         });
 
-        // 2. Gera o HTML
         let html = '';
         if (clientesFiltrados.length === 0) {
             html = '<p>Nenhum cliente encontrado.</p>';
@@ -50,40 +52,46 @@ document.addEventListener('DOMContentLoaded', function () {
         clientListContainer.innerHTML = html;
     };
 
-    // Função para carregar os clientes do Firestore
     const carregarClientes = async () => {
         try {
             const snapshot = await clientesCollection.orderBy('nome').get();
             todosClientes = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            renderizarClientes(); // Renderiza a lista inicial
+            renderizarClientes();
         } catch (error) {
             console.error("Erro ao carregar clientes: ", error);
         }
     };
 
-    // Função para salvar (criar ou atualizar)
     const salvarCliente = async (event) => {
         event.preventDefault();
         const id = document.getElementById('idCliente').value;
         const nome = document.getElementById('nome').value;
-        // ... outros campos ...
+        const telefone = document.getElementById('telefone').value;
+        const endereco = document.getElementById('endereco').value;
+        const observacao = document.getElementById('observacao').value;
+        const clienteData = { nome, telefone, endereco, observacao };
+
         try {
             if (id) {
-                await clientesCollection.doc(id).update({ nome, /* ... */ });
+                await clientesCollection.doc(id).update(clienteData);
+                alert('Cliente atualizado com sucesso!');
             } else {
-                await clientesCollection.add({ nome, /* ... */ });
+                await clientesCollection.add(clienteData);
+                alert('Cliente salvo com sucesso!');
             }
-            alert('Cliente salvo com sucesso!');
             clienteForm.reset();
             document.getElementById('idCliente').value = '';
-            await carregarClientes(); // Recarrega os dados do banco
+            formWrapper.classList.add('lista-oculta');
+            await carregarClientes();
         } catch (error) {
             console.error("Erro ao salvar cliente: ", error);
+            alert("Ocorreu um erro ao salvar o cliente.");
         }
     };
 
     // --- FUNÇÕES GLOBAIS (para onclick) ---
     window.editarCliente = (id) => {
+        formWrapper.classList.remove('lista-oculta');
         const cliente = todosClientes.find(c => c.id === id);
         if (cliente) {
             document.getElementById('idCliente').value = cliente.id;
@@ -100,7 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
             try {
                 await clientesCollection.doc(id).delete();
                 alert('Cliente excluído com sucesso!');
-                await carregarClientes(); // Recarrega os dados do banco
+                await carregarClientes();
             } catch (error) {
                 console.error("Erro ao excluir cliente: ", error);
             }
@@ -110,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // --- FILTRO DE ALFABETO ---
     const gerarFiltroAlfabeto = () => {
         let html = '<span id="filtro-todos" class="active">Todos</span>';
-        for (let i = 65; i <= 90; i++) { // A-Z
+        for (let i = 65; i <= 90; i++) {
             const letra = String.fromCharCode(i);
             html += `<span data-letra="${letra.toLowerCase()}">${letra}</span>`;
         }
@@ -118,28 +126,21 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     // --- EVENT LISTENERS ---
-
-    // Botão de expandir/recolher
     toggleFormBtn.addEventListener('click', () => {
         formWrapper.classList.toggle('lista-oculta');
     });
 
-    // Campo de busca (aciona a cada letra digitada)
+    toggleListBtn.addEventListener('click', () => {
+        listaWrapper.classList.toggle('lista-oculta');
+    });
+
     campoBusca.addEventListener('input', renderizarClientes);
 
-    // Filtro de alfabeto (usando delegação de eventos)
     filtroAlfabetoContainer.addEventListener('click', (event) => {
         if (event.target.tagName === 'SPAN') {
-            // Remove a classe 'active' de todos
             filtroAlfabetoContainer.querySelectorAll('span').forEach(span => span.classList.remove('active'));
-            // Adiciona a classe 'active' ao clicado
             event.target.classList.add('active');
-
-            if (event.target.id === 'filtro-todos') {
-                filtroLetraAtiva = '';
-            } else {
-                filtroLetraAtiva = event.target.dataset.letra;
-            }
+            filtroLetraAtiva = (event.target.id === 'filtro-todos') ? '' : event.target.dataset.letra;
             renderizarClientes();
         }
     });

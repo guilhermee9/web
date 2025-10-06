@@ -524,3 +524,44 @@ a.item-actions {
     width: auto;
     padding: 6px 18px;
 }
+
+.catalogo-item-card {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e9ecef;
+}
+
+.item-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.item-info .descricao {
+    font-weight: 500;
+    color: #333;
+    flex-grow: 1;
+    /* Faz a descrição ocupar o espaço disponível */
+}
+
+.item-info .preco {
+    font-weight: bold;
+    color: #007bff;
+    white-space: nowrap;
+    /* Impede que o preço quebre a linha */
+}
+
+.item-actions-row {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f1f1;
+    display: flex;
+    justify-content: flex-end;
+    /* Alinha os botões à direita */
+    gap: 10px;
+    /* Espaço entre os botões */
+}

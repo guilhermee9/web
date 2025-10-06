@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Atendimento</title>
+    <title>Registro de Atendimento</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
@@ -24,122 +24,98 @@
     <div id="main-content">
         <header>
             <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
-            <h2>Atendimento</h2>
+            <h2>Registro de Atendimento</h2>
         </header>
+        <div class="sidebar" id="mySidebar">
+        </div>
 
-        <div class="container">
-            <h2>Finalizar Atendimento</h2>
-            <form action="atendimento_action.php" method="POST">
-                <input type="hidden" name="idAgendamento" value="1">
-                <p><strong>Cliente:</strong> João da Silva</p>
-                <p><strong>Problema Reportado:</strong> Barulho no motor.</p>
+        <div id="main-content">
 
-                <div>
-                    <label for="solucao">Solução Aplicada:</label>
-                    <textarea id="solucao" name="solucao" rows="3" required></textarea>
-                </div>
-                <div>
-                    <label for="observacoes">Observações Adicionais:</label>
-                    <textarea id="observacoes" name="observacoes" rows="3"></textarea>
-                </div>
-                <div>
-                    <label for="status">Status:</label>
-                    <select id="status" name="status">
-                        <option value="Finalizado">Finalizado</option>
-                        <option value="Em andamento">Em andamento</option>
-                        <option value="Aguardando peça">Aguardando peça</option>
-                    </select>
+
+            <div class="container">
+                <div id="info-agendamento" class="orcamento-card" style="margin-bottom: 20px;">
+                    <h3>Dados do Agendamento</h3>
+                    <p><strong>Cliente:</strong> <span id="cliente-nome">Carregando...</span></p>
+                    <p><strong>Problema Reportado:</strong> <span id="problema-reportado">Carregando...</span></p>
                 </div>
 
-                <hr>
-                <h3>Itens e Serviços Utilizados</h3>
+                <form id="atendimento-form">
+                    <input type="hidden" id="agendamentoId">
+                    <input type="hidden" id="clienteId">
 
-                <div id="add-item-form" class="form-grid">
                     <div>
-                        <label for="itemCatalogo">Item:</label>
-                        <select id="itemCatalogo">
-                            <option value="1" data-preco="150.00">Troca de óleo do motor</option>
-                            <option value="2" data-preco="80.00">Alinhamento e Balanceamento</option>
+                        <label for="solucao">Solução Aplicada:</label>
+                        <textarea id="solucao" rows="3" required></textarea>
+                    </div>
+                    <div>
+                        <label for="observacoes">Observações Adicionais:</label>
+                        <textarea id="observacoes" rows="3"></textarea>
+                    </div>
+                    <div>
+                        <label for="status-atendimento">Status do Atendimento:</label>
+                        <select id="status-atendimento" required>
+                            <option value="Finalizado" selected>Finalizado</option>
+                            <option value="Em Andamento">Em Andamento</option>
+                            <option value="Aguardando Peça">Aguardando Peça</option>
                         </select>
                     </div>
-                    <div>
-                        <label for="quantidade">Quantidade:</label>
-                        <input type="number" id="quantidade" value="1" min="1">
+
+                    <hr>
+                    <h3>Itens e Serviços Utilizados</h3>
+                    <div id="add-item-form" class="form-grid">
+                        <div>
+                            <label for="select-catalogo">Item:</label>
+                            <select id="select-catalogo">
+                                <option>Carregando catálogo...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="quantidade">Quantidade:</label>
+                            <input type="number" id="quantidade" value="1" min="1">
+                        </div>
                     </div>
-                </div>
-                <button type="button" onclick="adicionarItem()" class="item-actions"
-                    style="background-color: #28a745;">Adicionar Item</button>
+                    <button type="button" id="add-item-btn" class="item-actions"
+                        style="background-color: #28a745;">Adicionar Item</button>
 
-                <div class="table-responsive">
-                    <table id="itens-atendimento">
-                        <thead>
-                            <tr>
-                                <th>Descrição</th>
-                                <th>Qtd</th>
-                                <th>Vlr. Unit.</th>
-                                <th>Subtotal</th>
-                                <th>Ação</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
+                    <div class="table-responsive">
+                        <table id="itens-atendimento">
+                            <thead>
+                                <tr>
+                                    <th>Descrição</th>
+                                    <th>Qtd</th>
+                                    <th>Vlr. Unit.</th>
+                                    <th>Subtotal</th>
+                                    <th>Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="itens-atendimento-body"></tbody>
+                        </table>
+                    </div>
 
-                <div class="total">
-                    Valor Total: R$ <span id="valorTotal">0.00</span>
-                </div>
+                    <hr style="margin-top: 25px;">
+                    <h3>Mão de Obra</h3>
+                    <div class="form-grid">
+                        <div>
+                            <label for="horas-mo">Horas Trabalhadas:</label>
+                            <input type="number" id="horas-mo" placeholder="Ex: 4" min="0" step="0.5">
+                        </div>
+                        <div>
+                            <label for="valor-mo">Valor da Mão de Obra (R$):</label>
+                            <input type="number" id="valor-mo" placeholder="Ex: 250.00" min="0" step="0.01">
+                        </div>
+                    </div>
 
-                <input type="hidden" name="itensJSON" id="itensJSON">
-                <button type="submit" class="main-action">Finalizar e Gerar Recibo</button>
-            </form>
+                    <div class="total">
+                        Valor Total: R$ <span id="valorTotal">0.00</span>
+                    </div>
+
+                    <button type="submit" class="main-action">Finalizar e Salvar Atendimento</button>
+                </form>
+            </div>
         </div>
-    </div>
 
-    <script src="js/main.js"></script>
-    <script>
-        // Script para adicionar/remover itens (igual ao de orçamento)
-        let itens = [];
-        function adicionarItem() {
-            const select = document.getElementById('itemCatalogo');
-            const selectedOption = select.options[select.selectedIndex];
-            if (!selectedOption) return;
-            const quantidade = document.getElementById('quantidade').value;
-
-            const item = {
-                id: selectedOption.value,
-                descricao: selectedOption.text,
-                qtd: parseFloat(quantidade),
-                valorUnitario: parseFloat(selectedOption.dataset.preco)
-            };
-            itens.push(item);
-            atualizarTabela();
-        }
-        function removerItem(index) {
-            itens.splice(index, 1);
-            atualizarTabela();
-        }
-        function atualizarTabela() {
-            const tbody = document.querySelector("#itens-atendimento tbody");
-            tbody.innerHTML = '';
-            let valorTotal = 0;
-            itens.forEach((item, index) => {
-                const subtotal = item.qtd * item.valorUnitario;
-                valorTotal += subtotal;
-                const tr = `
-                <tr>
-                    <td>${item.descricao}</td>
-                    <td>${item.qtd}</td>
-                    <td>${item.valorUnitario.toFixed(2)}</td>
-                    <td>${subtotal.toFixed(2)}</td>
-                    <td><button type="button" onclick="removerItem(${index})" class="item-actions" style="background-color: #dc3545;">Remover</button></td>
-                </tr>
-            `;
-                tbody.innerHTML += tr;
-            });
-            document.getElementById('valorTotal').innerText = valorTotal.toFixed(2);
-            document.getElementById('itensJSON').value = JSON.stringify(itens);
-        }
-    </script>
+        <script src="js/main.js"></script>
+        <script src="js/atendimento.js" defer></script>
 </body>
 
 </html>

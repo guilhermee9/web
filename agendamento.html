@@ -71,6 +71,26 @@
 
             <div id="agendamentos-list-container">
             </div>
+
+            <hr style="margin-top: 30px;">
+            <button type="button" id="toggle-history-btn" class="secondary-action">Visualizar Histórico
+                Completo</button>
+
+            <div id="history-wrapper" class="lista-oculta" style="margin-top: 20px;">
+                <h2>Histórico de Agendamentos</h2>
+
+                <input type="search" id="history-search-input" placeholder="Buscar no histórico por nome do cliente...">
+
+                <div class="sort-options" style="margin-top: 15px;">
+                    <span>Filtrar por:</span>
+                    <button type="button" data-period="all" class="sort-btn active">Todos</button>
+                    <button type="button" data-period="7" class="sort-btn">Últimos 7 dias</button>
+                    <button type="button" data-period="30" class="sort-btn">Últimos 30 dias</button>
+                </div>
+
+                <div id="history-list-container">
+                </div>
+            </div>
         </div>
     </div>
 
