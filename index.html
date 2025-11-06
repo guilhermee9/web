@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Itens</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js" defer></script>
+</head>
+
+<body>
+    <div class="sidebar" id="mySidebar">
+        <a href="javascript:void(0)" class="close-btn" onclick="toggleMenu()">&times;</a>
+        <a href="agendamento.html">Agendamentos</a>
+        <a href="atendimento.html">Atendimento</a>
+        <a href="catalogo.html">Catálogo</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="orcamento.html">Orçamento</a>
+    </div>
+
+    <div id="main-content">
+        <header>
+            <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+            <h2>Catálogo de Itens</h2>
+        </header>
+
+        <div class="container">
+            <h2>Cadastrar / Editar Item</h2>
+            <form id="catalogo-form">
+                <input type="hidden" id="idCatalogoItem">
+
+                <div>
+                    <label for="descricao">Descrição do Item/Serviço:</label>
+                    <input type="text" id="descricao" name="descricao" required>
+                </div>
+                <div>
+                    <label for="precoSugerido">Preço Sugerido (R$):</label>
+                    <input type="number" step="0.01" id="precoSugerido" name="precoSugerido" placeholder="Ex: 150.50"
+                        required>
+                </div>
+                <button type="submit">Salvar Item</button>
+            </form>
+
+            <hr style="margin-top: 30px;">
+
+            <div class="item-list">
+                <h2>Itens Cadastrados</h2>
+                <div id="item-list-container">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/catalogo.js" defer></script>
+</body>
+
+</html>
