@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Atendimento</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js" defer></script>
+
+    <style>
+        #atendimento-container {
+            border: 1px solid #ccc;
+            padding: 25px;
+            background-color: white;
+        }
+
+        .atendimento-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .atendimento-header h2 {
+            margin: 0;
+        }
+
+        .atendimento-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .atendimento-detalhes p {
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 10px;
+        }
+
+        .actions-bar {
+            margin-top: 30px;
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar" id="mySidebar">
+        <a href="javascript:void(0)" class="close-btn" onclick="toggleMenu()">&times;</a>
+        <a href="agendamentos.html">Agendamentos</a>
+        <a href="atendimento.html">Atendimento</a>
+        <a href="catalogo.html">Catálogo</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="orcamento.html">Orçamento</a>
+    </div>
+
+    <div id="main-content">
+        <header>
+            <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+            <h2>Detalhes do Atendimento</h2>
+        </header>
+        <div class="container">
+            <div id="atendimento-container">
+                <div class="atendimento-header">
+                    <h2>Relatório de Atendimento</h2>
+                    <p>Documento gerado em: <span id="data-geracao">--/--/----</span></p>
+                </div>
+                <div class="atendimento-info">
+                    <div><strong>Cliente:</strong><br><span id="cliente-nome">Carregando...</span></div>
+                    <div><strong>Data do Atendimento:</strong><br><span id="data-atendimento">--/--/----</span></div>
+                    <div><strong>Status:</strong><br><span id="atendimento-status">Carregando...</span></div>
+                </div>
+                <div class="atendimento-detalhes">
+                    <h3>Detalhes do Atendimento</h3>
+                    <p><strong>Problema Reportado:</strong><br><span id="problema-reportado">...</span></p>
+                    <p><strong>Solução Aplicada:</strong><br><span id="solucao-aplicada">...</span></p>
+                    <p><strong>Observações:</strong><br><span id="observacoes">...</span></p>
+                </div>
+                <hr>
+                <h3>Itens e Serviços Utilizados</h3>
+                <div class="table-responsive">
+                    <table id="itens-atendimento">
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>Qtd</th>
+                                <th>Vlr. Unit.</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itens-atendimento-body"></tbody>
+                    </table>
+                </div>
+                <hr style="margin-top: 25px;">
+                <h3>Mão de Obra</h3>
+                <p>Horas Trabalhadas: <span id="horas-mo">0</span>h</p>
+                <p><strong>Valor da Mão de Obra: R$ <span id="valor-mo">0.00</span></strong></p>
+                <div class="total" style="margin-top: 30px; font-size: 1.5em;">
+                    Valor Total do Atendimento: R$ <span id="valor-total">0.00</span>
+                </div>
+            </div>
+
+            <div class="actions-bar">
+                <button id="gerar-pdf-btn" class="main-action">Gerar PDF</button>
+                <a href="#" id="editar-atendimento-btn" class="item-actions"
+                    style="background-color: #ffc107; color: #333; text-decoration: none;">Editar</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/visualizar_atendimento.js" defer></script>
+</body>
+
+</html>

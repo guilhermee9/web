@@ -565,3 +565,38 @@ a.item-actions {
     gap: 10px;
     /* Espaço entre os botões */
 }
+
+#atendimento-container {
+    border: 1px solid #ccc;
+    padding: 25px;
+    background-color: white;
+}
+
+.atendimento-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.atendimento-header h2 {
+    margin: 0;
+}
+
+.atendimento-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+}
+
+.atendimento-detalhes p {
+    background-color: #f8f9fa;
+    border-left: 4px solid #007bff;
+    padding: 10px;
+}
+
+.actions-bar {
+    margin-top: 30px;
+    display: flex;
+    gap: 10px;
+}
