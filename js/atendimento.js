@@ -1,4 +1,4 @@
-// js/atendimento.js (Versão HUB + Edição)
+// js/atendimento.js (Versão HUB + Edição + Validação Avançada)
 
 document.addEventListener('DOMContentLoaded', function () {
     const db = firebase.firestore();
@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const historyListContainer = document.getElementById('history-list-container');
     const historySearchInput = document.getElementById('history-search-input');
 
-    // Referências dos campos que mudam
+    // Referências dos campos de validação de cliente
     const infoAgendamentoCard = document.getElementById('info-agendamento');
     const clienteSearchWrapper = document.getElementById('cliente-search-wrapper');
     const problemaDiretoWrapper = document.getElementById('problema-direto-wrapper');
@@ -29,6 +29,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const selectedClienteIdInput = document.getElementById('selected-cliente-id');
     const clienteSuggestionsDiv = document.getElementById('cliente-suggestions');
     const addNewClientBtn = document.getElementById('add-new-client-btn');
+    const newClientFields = document.getElementById('new-client-fields');
+    const clienteTelefoneInput = document.getElementById('cliente-telefone-input');
+    const clienteEnderecoInput = document.getElementById('cliente-endereco-input');
 
     let catalogoItens = [];
     let itensDoAtendimento = [];
@@ -36,7 +39,6 @@ document.addEventListener('DOMContentLoaded', function () {
     let todosAtendimentos = [];
     let agendamentoOriginal = null;
     let editAtendimentoId = null;
-
 
     // --- FUNÇÕES DE LÓGICA DE INICIALIZAÇÃO ---
 
@@ -72,14 +74,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
             agendamentoOriginal = { id: doc.id, ...doc.data() };
 
-            document.getElementById('cliente-nome').innerText = agendamentoOriginal.clienteNome;
+            // 1. Preenche o card de referência
+            document.getElementById('cliente-nome-ref').innerText = agendamentoOriginal.clienteNome;
+            document.getElementById('cliente-telefone-ref').innerText = agendamentoOriginal.clienteTelefone || 'N/A';
+            document.getElementById('cliente-endereco-ref').innerText = agendamentoOriginal.clienteEndereco || 'N/A';
             document.getElementById('problema-reportado').innerText = agendamentoOriginal.problema;
             document.getElementById('agendamentoId').value = agendamentoOriginal.id;
-            selectedClienteIdInput.value = agendamentoOriginal.clienteId;
 
+            // 2. Preenche os campos editáveis
+            clienteSearchInput.value = agendamentoOriginal.clienteNome; // Preenche a busca
+            clienteTelefoneInput.value = agendamentoOriginal.clienteTelefone || '';
+            clienteEnderecoInput.value = agendamentoOriginal.clienteEndereco || '';
+
+            // 3. Mostra/Esconde os campos corretos
             infoAgendamentoCard.style.display = 'block';
-            clienteSearchWrapper.style.display = 'none';
-            problemaDiretoWrapper.style.display = 'none';
+            problemaDiretoWrapper.style.display = 'none'; // Esconde o "Problema" duplicado
+            clienteSearchWrapper.style.display = 'block'; // MOSTRA a busca
+            newClientFields.style.display = 'block'; // MOSTRA os campos editáveis
+
+            // 4. Expande o formulário
             formWrapper.classList.remove('lista-oculta');
 
         } catch (error) {
@@ -92,6 +105,7 @@ document.addEventListener('DOMContentLoaded', function () {
         infoAgendamentoCard.style.display = 'none';
         clienteSearchWrapper.style.display = 'block';
         problemaDiretoWrapper.style.display = 'block';
+        newClientFields.style.display = 'block'; // Mostra campos para novo cliente
     }
 
     async function prepararFormularioParaEdicao(id) {
@@ -101,16 +115,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const atendimento = doc.data();
 
+            // Esconde campos desnecessários na edição
             clienteSearchWrapper.style.display = 'none';
             problemaDiretoWrapper.style.display = 'none';
             infoAgendamentoCard.style.display = 'none';
 
+            // Preenche o formulário com os dados do atendimento
             document.getElementById('atendimentoId').value = id;
             document.getElementById('selected-cliente-id').value = atendimento.clienteId;
-
-            // ▼▼▼ CORREÇÃO 1: SALVAR O ID DO AGENDAMENTO ORIGINAL (SE HOUVER) ▼▼▼
             document.getElementById('agendamentoId').value = atendimento.agendamentoId || '';
-
             document.getElementById('solucao').value = atendimento.solucao || '';
             document.getElementById('observacoes').value = atendimento.observacoes || '';
             document.getElementById('status-atendimento').value = atendimento.status;
@@ -137,6 +150,43 @@ document.addEventListener('DOMContentLoaded', function () {
             todosClientes = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         }, error => console.error("Erro ao carregar clientes: ", error));
     };
+
+    clienteSearchInput.addEventListener('input', () => {
+        const query = clienteSearchInput.value.toLowerCase();
+        selectedClienteIdInput.value = ''; // Limpa o ID
+        newClientFields.style.display = 'block'; // Mostra os campos editáveis
+
+        if (query.length < 2) {
+            clienteSuggestionsDiv.style.display = 'none';
+            return;
+        }
+        const sugestoes = todosClientes.filter(c => c.nome.toLowerCase().includes(query)).slice(0, 5);
+        if (sugestoes.length > 0) {
+            clienteSuggestionsDiv.innerHTML = sugestoes.map(c => `<div class="suggestion-item" data-id="${c.id}" data-nome="${c.nome}">${c.nome}</div>`).join('');
+            clienteSuggestionsDiv.style.display = 'block';
+        } else {
+            clienteSuggestionsDiv.style.display = 'none';
+        }
+    });
+
+    clienteSuggestionsDiv.addEventListener('click', (event) => {
+        if (event.target.classList.contains('suggestion-item')) {
+            // Cliente existente selecionado
+            const clienteId = event.target.dataset.id;
+            const clienteNome = event.target.dataset.nome;
+
+            clienteSearchInput.value = clienteNome;
+            selectedClienteIdInput.value = clienteId;
+            clienteSuggestionsDiv.style.display = 'none';
+            newClientFields.style.display = 'none'; // Esconde campos extras
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('.autocomplete-wrapper')) {
+            clienteSuggestionsDiv.style.display = 'none';
+        }
+    });
 
     // --- LÓGICA DE ITENS E TOTAL ---
     const carregarCatalogo = async () => {
@@ -201,30 +251,55 @@ document.addEventListener('DOMContentLoaded', function () {
         renderizarTabelaItens();
     };
 
-    // --- LÓGICA DE SALVAR ATUALIZADA (SUPORTA UPDATE) ---
+    // --- LÓGICA DE SALVAR ATUALIZADA (SUPORTA UPDATE E CRIAÇÃO DE CLIENTE) ---
     const salvarAtendimento = async (event) => {
         event.preventDefault();
 
-        let clienteId, clienteNome, problema;
+        let clienteId = selectedClienteIdInput.value;
+        let clienteNome = clienteSearchInput.value;
+        let problema;
+
         const idParaEditar = document.getElementById('atendimentoId').value;
 
         if (idParaEditar) {
+            // MODO EDIÇÃO
             clienteId = document.getElementById('selected-cliente-id').value;
             const cliente = todosClientes.find(c => c.id === clienteId);
-            clienteNome = cliente ? cliente.nome : 'Cliente não encontrado';
-            // 'problema' será lido dos dados do formulário
-            problema = document.getElementById('problema-reportado') ? document.getElementById('problema-reportado').innerText : 'Não informado'; // Garante que temos o problema
+            clienteNome = cliente ? cliente.nome : 'Cliente Desconhecido';
+            // Problema e outros dados são lidos do formulário
         } else if (agendamentoOriginal) {
-            clienteId = agendamentoOriginal.clienteId;
-            clienteNome = agendamentoOriginal.clienteNome;
+            // MODO CONVERSÃO
             problema = agendamentoOriginal.problema;
         } else {
-            clienteId = selectedClienteIdInput.value;
-            clienteNome = clienteSearchInput.value;
+            // MODO DIRETO
             problema = document.getElementById('problema').value;
-            if (!clienteId) { alert('Cliente não encontrado.'); return; }
         }
 
+        // Se não há ID de cliente, é um CLIENTE NOVO.
+        if (!clienteId && !idParaEditar) {
+            if (!clienteNome) {
+                alert('O nome do cliente é obrigatório.');
+                return;
+            }
+            try {
+                // Cria um novo cliente primeiro
+                const novoCliente = {
+                    nome: clienteNome,
+                    telefone: clienteTelefoneInput.value,
+                    endereco: clienteEnderecoInput.value,
+                    observacao: 'Cliente cadastrado via atendimento.'
+                };
+                const docRef = await db.collection('clientes').add(novoCliente);
+                clienteId = docRef.id; // Pega o ID do cliente recém-criado
+                console.log("Novo cliente criado com ID: ", clienteId);
+            } catch (error) {
+                console.error("Erro ao criar novo cliente: ", error);
+                alert("Erro ao salvar os dados do novo cliente.");
+                return;
+            }
+        }
+
+        // Agora, com um clienteId (seja novo ou existente), cria o atendimento
         const atendimentoData = {
             clienteId,
             clienteNome,
@@ -237,30 +312,33 @@ document.addEventListener('DOMContentLoaded', function () {
             valorTotal: parseFloat(valorTotalSpan.innerText) || 0,
             itens: itensDoAtendimento,
             dataConclusao: firebase.firestore.FieldValue.serverTimestamp(),
-
-            // ▼▼▼ CORREÇÃO 2: LER O ID DO AGENDAMENTO DO CAMPO OCULTO ▼▼▼
             agendamentoId: agendamentoOriginal ? agendamentoOriginal.id : (document.getElementById('agendamentoId').value || null)
         };
 
         try {
             if (idParaEditar) {
+                // ATUALIZA um atendimento existente
                 await db.collection('atendimentos').doc(idParaEditar).update(atendimentoData);
                 alert('Atendimento atualizado com sucesso!');
             } else {
+                // CRIA um novo atendimento
                 await db.collection('atendimentos').add(atendimentoData);
                 if (agendamentoOriginal) {
                     await db.collection('agendamentos').doc(agendamentoOriginal.id).update({
-                        status: atendimentoData.status
+                        status: atendimentoData.status,
+                        clienteId: clienteId,
+                        clienteNome: clienteNome
                     });
                 }
                 alert('Atendimento salvo com sucesso!');
             }
 
+            // Reseta tudo
             atendimentoForm.reset();
             clienteSearchInput.value = '';
             selectedClienteIdInput.value = '';
             document.getElementById('atendimentoId').value = '';
-            document.getElementById('agendamentoId').value = ''; // Limpa o campo oculto do agendamento
+            document.getElementById('agendamentoId').value = '';
             itensDoAtendimento = [];
             renderizarTabelaItens();
             formWrapper.classList.add('lista-oculta');
@@ -284,9 +362,9 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     const renderizarHistorico = () => {
-        const termoBusca = historySearchInput.value.toLowerCase();
+        const termoBusca = (historySearchInput.value || '').toLowerCase();
         const filtrados = todosAtendimentos.filter(at =>
-            at.clienteNome.toLowerCase().includes(termoBusca) || at.status.toLowerCase().includes(termoBusca)
+            (at.clienteNome || '').toLowerCase().includes(termoBusca) || (at.status || '').toLowerCase().includes(termoBusca)
         );
 
         let html = '';
@@ -295,14 +373,17 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             filtrados.forEach(at => {
                 const data = at.dataConclusao ? at.dataConclusao.toDate().toLocaleDateString('pt-BR') : 'N/A';
+                const solucao = (at.solucao || '').substring(0, 50);
+                const valorTotal = (at.valorTotal || 0).toFixed(2);
+
                 html += `
                     <div class="orcamento-card">
                         <div class="card-header"><h3 class="card-title">${at.clienteNome}</h3></div>
                         <div class="card-details">
                             <div><strong>Data:</strong><span>${data}</span></div>
                             <div><strong>Status:</strong><span class="card-status">${at.status}</span></div>
-                            <div style="grid-column: 1 / -1;"><strong>Solução:</strong><span>${at.solucao.substring(0, 50)}...</span></div>
-                            <div><strong>Total:</strong><span>R$ ${at.valorTotal.toFixed(2)}</span></div>
+                            <div style="grid-column: 1 / -1;"><strong>Solução:</strong><span>${solucao}...</span></div>
+                            <div><strong>Total:</strong><span>R$ ${valorTotal}</span></div>
                         </div>
                         <div class="card-actions">
                             <a href="visualizar_atendimento.html?id=${at.id}" target="_blank" class="item-actions" style="background-color: #17a2b8; text-decoration: none;">Ver / PDF</a>
@@ -316,45 +397,57 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     // --- EVENT LISTENERS ---
-    atendimentoForm.addEventListener('submit', salvarAtendimento);
-    addItemBtn.addEventListener('click', adicionarItem);
-    horasMoInput.addEventListener('input', atualizarTotal);
-    valorMoInput.addEventListener('input', atualizarTotal);
-    historySearchInput.addEventListener('input', renderizarHistorico);
-    toggleFormBtn.addEventListener('click', () => formWrapper.classList.toggle('lista-oculta'));
-    toggleHistoryBtn.addEventListener('click', () => historyWrapper.classList.toggle('lista-oculta'));
+    if (atendimentoForm) atendimentoForm.addEventListener('submit', salvarAtendimento);
+    if (addItemBtn) addItemBtn.addEventListener('click', adicionarItem);
+    if (horasMoInput) horasMoInput.addEventListener('input', atualizarTotal);
+    if (valorMoInput) valorMoInput.addEventListener('input', atualizarTotal);
+    if (historySearchInput) historySearchInput.addEventListener('input', renderizarHistorico);
 
-    clienteSearchInput.addEventListener('input', () => {
-        const query = clienteSearchInput.value.toLowerCase();
-        selectedClienteIdInput.value = '';
-        if (query.length < 2) {
-            clienteSuggestionsDiv.style.display = 'none';
-            return;
-        }
-        const sugestoes = todosClientes.filter(c => c.nome.toLowerCase().includes(query)).slice(0, 5);
-        if (sugestoes.length > 0) {
-            clienteSuggestionsDiv.innerHTML = sugestoes.map(c => `<div class="suggestion-item" data-id="${c.id}" data-nome="${c.nome}">${c.nome}</div>`).join('');
-            clienteSuggestionsDiv.style.display = 'block';
-        } else {
-            clienteSuggestionsDiv.style.display = 'none';
-        }
+    if (toggleFormBtn) toggleFormBtn.addEventListener('click', () => {
+        formWrapper.classList.toggle('lista-oculta');
+        prepararFormularioParaAtendimentoDireto(); // Reseta para o modo "direto"
     });
 
-    clienteSuggestionsDiv.addEventListener('click', (event) => {
-        if (event.target.classList.contains('suggestion-item')) {
-            clienteSearchInput.value = event.target.dataset.nome;
-            selectedClienteIdInput.value = event.target.dataset.id;
-            clienteSuggestionsDiv.style.display = 'none';
-        }
-    });
+    if (toggleHistoryBtn) toggleHistoryBtn.addEventListener('click', () => historyWrapper.classList.toggle('lista-oculta'));
+
+    if (clienteSearchInput) {
+        clienteSearchInput.addEventListener('input', () => {
+            const query = clienteSearchInput.value.toLowerCase();
+            selectedClienteIdInput.value = '';
+            newClientFields.style.display = 'block';
+
+            if (query.length < 2) {
+                clienteSuggestionsDiv.style.display = 'none';
+                return;
+            }
+            const sugestoes = todosClientes.filter(c => c.nome.toLowerCase().includes(query)).slice(0, 5);
+            if (sugestoes.length > 0) {
+                clienteSuggestionsDiv.innerHTML = sugestoes.map(c => `<div class="suggestion-item" data-id="${c.id}" data-nome="${c.nome}">${c.nome}</div>`).join('');
+                clienteSuggestionsDiv.style.display = 'block';
+            } else {
+                clienteSuggestionsDiv.style.display = 'none';
+            }
+        });
+    }
+
+    if (clienteSuggestionsDiv) {
+        clienteSuggestionsDiv.addEventListener('click', (event) => {
+            if (event.target.classList.contains('suggestion-item')) {
+                clienteSearchInput.value = event.target.dataset.nome;
+                selectedClienteIdInput.value = event.target.dataset.id;
+                clienteSuggestionsDiv.style.display = 'none';
+                newClientFields.style.display = 'none';
+            }
+        });
+    }
 
     document.addEventListener('click', (event) => {
         if (!event.target.closest('.autocomplete-wrapper')) {
-            clienteSuggestionsDiv.style.display = 'none';
+            if (clienteSuggestionsDiv) clienteSuggestionsDiv.style.display = 'none';
         }
     });
 
-    addNewClientBtn.addEventListener('click', () => window.open('clientes.html', '_blank'));
+    if (addNewClientBtn) addNewClientBtn.addEventListener('click', () => window.open('clientes.html', '_blank'));
 
 
     // --- INICIALIZAÇÃO ---

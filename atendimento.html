@@ -14,7 +14,7 @@
 <body>
     <div class="sidebar" id="mySidebar">
         <a href="javascript:void(0)" class="close-btn" onclick="toggleMenu()">&times;</a>
-        <a href="agendamentos.html">Agendamentos</a>
+        <a href="agendamento.html">Agendamentos</a>
         <a href="atendimento.html">Atendimento</a>
         <a href="catalogo.html">Catálogo</a>
         <a href="clientes.html">Clientes</a>
@@ -30,10 +30,16 @@
             <button type="button" id="toggle-form-btn" class="main-action">Novo Atendimento</button>
 
             <div id="form-atendimento-wrapper" class="lista-oculta" style="margin-top: 20px;">
+
+                <!-- Card de referência (agora mostra mais dados) -->
                 <div id="info-agendamento" class="orcamento-card" style="margin-bottom: 20px; display: none;">
-                    <h3>Convertendo Agendamento</h3>
-                    <p><strong>Cliente:</strong> <span id="cliente-nome"></span></p>
-                    <p><strong>Problema Reportado:</strong> <span id="problema-reportado"></span></p>
+                    <h3>Validando Agendamento de: <span id="cliente-nome-ref">...</span></h3>
+                    <div class="card-details">
+                        <div><strong>Telefone:</strong> <span id="cliente-telefone-ref">...</span></div>
+                        <div><strong>Endereço:</strong> <span id="cliente-endereco-ref">...</span></div>
+                        <div style="grid-column: 1 / -1;"><strong>Problema:</strong> <span
+                                id="problema-reportado">...</span></div>
+                    </div>
                 </div>
 
                 <form id="atendimento-form">
@@ -41,17 +47,28 @@
                     <input type="hidden" id="selected-cliente-id">
                     <input type="hidden" id="atendimentoId">
 
+                    <!-- ▼▼▼ WRAPPER DE CLIENTE ATUALIZADO ▼▼▼ -->
                     <div id="cliente-search-wrapper">
                         <label for="cliente-search-input">
-                            Cliente:
-                            <button type="button" id="add-new-client-btn" class="inline-add-btn">+</button>
+                            Vincular/Cadastrar Cliente:
+                            <button type="button" id="add-new-client-btn" class="inline-add-btn"
+                                title="Cadastrar novo cliente em outra tela">+</button>
                         </label>
                         <div class="autocomplete-wrapper">
-                            <input type="text" id="cliente-search-input" placeholder="Digite para buscar um cliente..."
-                                autocomplete="off">
+                            <input type="text" id="cliente-search-input"
+                                placeholder="Digite para buscar ou editar o nome..." autocomplete="off">
                             <div id="cliente-suggestions" class="suggestions-list"></div>
                         </div>
+
+                        <!-- Campos editáveis para novos clientes (controlados via JS) -->
+                        <div id="new-client-fields" class="hidden-fields" style="margin-top: 10px;">
+                            <label for="cliente-telefone-input">Telefone:</label>
+                            <input type="tel" id="cliente-telefone-input" placeholder="(xx) 9xxxx-xxxx">
+                            <label for="cliente-endereco-input" style="margin-top: 10px;">Endereço:</label>
+                            <input type="text" id="cliente-endereco-input" placeholder="Rua, N°, Bairro">
+                        </div>
                     </div>
+                    <!-- ▲▲▲ FIM DO WRAPPER DE CLIENTE ▲▲▲ -->
 
                     <div id="problema-direto-wrapper">
                         <label for="problema">Problema / Motivo:</label>
@@ -114,31 +131,26 @@
                         <div><label for="valor-mo">Valor da Mão de Obra (R$):</label><input type="number" id="valor-mo"
                                 placeholder="Ex: 250.00" min="0" step="0.01"></div>
                     </div>
-
                     <div class="total">Valor Total: R$ <span id="valorTotal">0.00</span></div>
                     <button type="submit" class="main-action">Salvar Atendimento</button>
                 </form>
             </div>
+
             <hr style="margin-top: 20px;">
             <button type="button" id="toggle-history-btn" class="secondary-action">Gerenciar Atendimentos</button>
-
             <div id="history-wrapper" class="lista-oculta" style="margin-top: 20px;">
                 <h2>Histórico de Atendimentos</h2>
                 <input type="search" id="history-search-input" placeholder="Buscar por cliente ou status...">
-
                 <div class="sort-options" style="margin-top: 15px;">
                     <span>Filtrar por:</span>
                     <button type="button" data-period="all" class="sort-btn active">Todos</button>
                     <button type="button" data-period="7" class="sort-btn">Últimos 7 dias</button>
                     <button type="button" data-period="30" class="sort-btn">Últimos 30 dias</button>
                 </div>
-
-                <div id="history-list-container">
-                </div>
+                <div id="history-list-container"></div>
             </div>
         </div>
     </div>
-
     <script src="js/main.js"></script>
     <script src="js/atendimento.js" defer></script>
 </body>

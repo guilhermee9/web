@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const selectedClienteIdInput = document.getElementById('selected-cliente-id');
     const clienteSuggestionsDiv = document.getElementById('cliente-suggestions');
 
-    // Novas referências para o histórico
+    // Referências para o histórico
     const toggleHistoryBtn = document.getElementById('toggle-history-btn');
     const historyWrapper = document.getElementById('history-wrapper');
     const historySearchInput = document.getElementById('history-search-input');
@@ -20,8 +20,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const historyListContainer = document.getElementById('history-list-container');
 
     let todosClientes = [];
-    let todosAgendamentosHistorico = []; // Cache para o histórico
-    let filtroPeriodo = 'all'; // Filtro de período padrão
+    let todosAgendamentosHistorico = [];
+    let filtroPeriodo = 'all';
 
     // --- LÓGICA DO AUTOCOMPLETE (sem alterações) ---
     const carregarClientes = () => {
@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         try {
             await db.collection('agendamentos').add({
-                clienteId,
+                clienteId, // Salva o ID (diferente do formulário público)
                 clienteNome,
                 dataHora: new Date(dataHora),
                 problema,
@@ -95,7 +95,6 @@ document.addEventListener('DOMContentLoaded', function () {
             clienteSearchInput.value = '';
             selectedClienteIdInput.value = '';
             formWrapper.classList.add('lista-oculta');
-            // Como usamos listeners em tempo real, a lista se atualizará sozinha.
         } catch (error) {
             console.error("Erro ao salvar agendamento: ", error);
             alert('Ocorreu um erro ao salvar. Tente novamente.');
@@ -105,7 +104,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // Carrega apenas os agendamentos FUTUROS
     const carregarProximosAgendamentos = () => {
         const agora = new Date();
-        db.collection('agendamentos').where('dataHora', '>=', agora).orderBy('dataHora', 'asc')
+        db.collection('agendamentos')
+            .where('dataHora', '>=', agora)
+            .orderBy('dataHora', 'asc')
             .onSnapshot(snapshot => {
                 let html = '';
                 if (snapshot.empty) {
@@ -120,20 +121,17 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     // --- LÓGICA DO HISTÓRICO ---
-
-    // Carrega TODOS os agendamentos para o cache do histórico em tempo real
     const carregarHistorico = () => {
         db.collection('agendamentos').orderBy('dataHora', 'desc')
             .onSnapshot(snapshot => {
                 todosAgendamentosHistorico = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                renderizarHistorico(); // Re-renderiza o histórico sempre que houver uma mudança
+                renderizarHistorico();
                 console.log("Histórico de agendamentos atualizado.");
             }, error => {
                 console.error("Erro ao carregar histórico: ", error);
             });
     };
 
-    // Renderiza a lista do histórico com base nos filtros aplicados
     const renderizarHistorico = () => {
         const termoBusca = historySearchInput.value.toLowerCase();
 
@@ -146,7 +144,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const diasAtras = parseInt(filtroPeriodo);
                 const dataLimite = new Date();
                 dataLimite.setDate(dataLimite.getDate() - diasAtras);
-                dataLimite.setHours(0, 0, 0, 0); // Zera a hora para pegar o dia todo
+                dataLimite.setHours(0, 0, 0, 0);
                 correspondePeriodo = ag.dataHora.toDate() >= dataLimite;
             }
             return correspondeBusca && correspondePeriodo;
@@ -163,10 +161,34 @@ document.addEventListener('DOMContentLoaded', function () {
         historyListContainer.innerHTML = html;
     };
 
-    // --- FUNÇÃO AUXILIAR PARA CRIAR CARDS ---
+    // --- FUNÇÃO AUXILIAR PARA CRIAR CARDS (ATUALIZADA) ---
     const criarCardAgendamento = (id, ag) => {
         const dataFormatada = ag.dataHora.toDate().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
         const horaFormatada = ag.dataHora.toDate().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+        // ▼▼▼ LÓGICA DE VALIDAÇÃO VISUAL ADICIONADA ▼▼▼
+        let clienteInfo = '';
+        let statusCor = '';
+        let statusTexto = ag.status;
+
+        if (ag.status === 'Pendente-Validacao') {
+            // Veio do index.html e precisa de atenção
+            statusTexto = "PENDENTE (Validar Cliente)";
+            statusCor = 'style="background-color: #dc3545; color: white;"'; // Vermelho
+            // Adiciona informações extras do cliente
+            clienteInfo = `
+                <div style="font-size: 0.9em; color: #777; padding-top: 5px; border-top: 1px solid #eee; margin-top: 10px;">
+                    Tel: ${ag.clienteTelefone || 'N/A'} <br>
+                    End: ${ag.clienteEndereco || 'N/A'}
+                </div>
+            `;
+        } else if (ag.status === 'Agendado' || ag.status === 'Confirmado') {
+            statusCor = 'style="background-color: #ffc107;"'; // Amarelo
+        } else if (ag.status === 'Finalizado') {
+            statusCor = 'style="background-color: #28a745; color: white;"'; // Verde
+        } else {
+            statusCor = 'style="background-color: #6c757d; color: white;"'; // Cinza (Cancelado)
+        }
 
         return `
             <div class="agendamento-card" data-id="${id}">
@@ -175,10 +197,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     <div><strong>Data:</strong><span>${dataFormatada}</span></div>
                     <div><strong>Hora:</strong><span>${horaFormatada}</span></div>
                     <div style="grid-column: 1 / -1;"><strong>Problema:</strong><span>${ag.problema}</span></div>
-                    <div><strong>Status:</strong><span class="card-status">${ag.status}</span></div>
+                    <div><strong>Status:</strong><span class="card-status" ${statusCor}>${statusTexto}</span></div>
                 </div>
+                ${clienteInfo} <!-- Adiciona o bloco de info extra (se houver) -->
                 <div class="card-actions">
-                    <a href="atendimento.html?agendamentoId=${id}" class="item-actions" style="background-color: #28a745; text-decoration: none;">Converter em Atendimento</a>
+                    <a href="atendimento.html?agendamentoId=${id}" class="item-actions" style="background-color: #28a745; text-decoration: none;">
+                        ${ag.status === 'Finalizado' ? 'Ver Atendimento' : 'Converter/Validar'}
+                    </a>
                 </div>
             </div>
         `;
@@ -188,8 +213,6 @@ document.addEventListener('DOMContentLoaded', function () {
     toggleFormBtn.addEventListener('click', () => formWrapper.classList.toggle('lista-oculta'));
     agendamentoForm.addEventListener('submit', salvarAgendamento);
     addNewClientBtn.addEventListener('click', () => window.open('clientes.html', '_blank'));
-
-    // Novos listeners do histórico
     toggleHistoryBtn.addEventListener('click', () => historyWrapper.classList.toggle('lista-oculta'));
     historySearchInput.addEventListener('input', renderizarHistorico);
     historyFilterContainer.addEventListener('click', (event) => {
