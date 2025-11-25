@@ -1,28 +1,39 @@
-// js/clientes.js (versão com formulário e lista expansíveis)
+// js/clientes.js (Com Máscara de Telefone e Padronização)
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    // --- REFERÊNCIAS DO DOM E FIREBASE ---
     const db = firebase.firestore();
     const clientesCollection = db.collection('clientes');
     const clienteForm = document.getElementById('cliente-form');
-
-    // Referências para o formulário expansível
     const toggleFormBtn = document.getElementById('toggle-form-btn');
     const formWrapper = document.getElementById('form-cliente-wrapper');
-
-    // Referências da lista expansível
     const clientListContainer = document.getElementById('client-list-container');
     const toggleListBtn = document.getElementById('toggle-list-btn');
     const listaWrapper = document.getElementById('lista-clientes-wrapper');
     const campoBusca = document.getElementById('campo-busca');
     const filtroAlfabetoContainer = document.getElementById('filtro-alfabeto');
+    const inputTelefone = document.getElementById('telefone');
 
     let todosClientes = [];
     let filtroLetraAtiva = '';
 
-    // --- FUNÇÕES PRINCIPAIS ---
+    // --- MÁSCARA DE TELEFONE ---
+    const aplicarMascaraTelefone = (valor) => {
+        let v = valor.replace(/\D/g, "").substring(0, 11);
+        if (v.length > 10) v = v.replace(/^(\d\d)(\d{5})(\d{4}).*/, "($1) $2-$3");
+        else if (v.length > 5) v = v.replace(/^(\d\d)(\d{4})(\d{0,4}).*/, "($1) $2-$3");
+        else if (v.length > 2) v = v.replace(/^(\d\d)(\d{0,5}).*/, "($1) $2");
+        else v = v.replace(/^(\d*)/, "($1");
+        return v;
+    };
 
+    if (inputTelefone) {
+        inputTelefone.addEventListener('input', (e) => {
+            e.target.value = aplicarMascaraTelefone(e.target.value);
+        });
+    }
+
+    // --- FUNÇÕES PRINCIPAIS ---
     const renderizarClientes = () => {
         const termoBusca = campoBusca.value.toLowerCase();
         const clientesFiltrados = todosClientes.filter(cliente => {
@@ -66,9 +77,11 @@ document.addEventListener('DOMContentLoaded', function () {
         event.preventDefault();
         const id = document.getElementById('idCliente').value;
         const nome = document.getElementById('nome').value;
-        const telefone = document.getElementById('telefone').value;
+        // Aplica a formatação forçada ao salvar
+        const telefone = aplicarMascaraTelefone(document.getElementById('telefone').value);
         const endereco = document.getElementById('endereco').value;
         const observacao = document.getElementById('observacao').value;
+
         const clienteData = { nome, telefone, endereco, observacao };
 
         try {
@@ -89,7 +102,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     };
 
-    // --- FUNÇÕES GLOBAIS (para onclick) ---
     window.editarCliente = (id) => {
         formWrapper.classList.remove('lista-oculta');
         const cliente = todosClientes.find(c => c.id === id);
@@ -115,7 +127,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     };
 
-    // --- FILTRO DE ALFABETO ---
     const gerarFiltroAlfabeto = () => {
         let html = '<span id="filtro-todos" class="active">Todos</span>';
         for (let i = 65; i <= 90; i++) {
@@ -125,17 +136,9 @@ document.addEventListener('DOMContentLoaded', function () {
         filtroAlfabetoContainer.innerHTML = html;
     };
 
-    // --- EVENT LISTENERS ---
-    toggleFormBtn.addEventListener('click', () => {
-        formWrapper.classList.toggle('lista-oculta');
-    });
-
-    toggleListBtn.addEventListener('click', () => {
-        listaWrapper.classList.toggle('lista-oculta');
-    });
-
+    toggleFormBtn.addEventListener('click', () => { formWrapper.classList.toggle('lista-oculta'); });
+    toggleListBtn.addEventListener('click', () => { listaWrapper.classList.toggle('lista-oculta'); });
     campoBusca.addEventListener('input', renderizarClientes);
-
     filtroAlfabetoContainer.addEventListener('click', (event) => {
         if (event.target.tagName === 'SPAN') {
             filtroAlfabetoContainer.querySelectorAll('span').forEach(span => span.classList.remove('active'));
@@ -144,10 +147,8 @@ document.addEventListener('DOMContentLoaded', function () {
             renderizarClientes();
         }
     });
-
     clienteForm.addEventListener('submit', salvarCliente);
 
-    // --- INICIALIZAÇÃO ---
     gerarFiltroAlfabeto();
     carregarClientes();
 });
