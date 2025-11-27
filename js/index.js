@@ -1,70 +1,27 @@
-// js/index.js - Lógica do App do Cliente
+// js/index.js - Lógica do Agendamento Público
 
 document.addEventListener('DOMContentLoaded', function () {
     const db = firebase.firestore();
 
-    // Referências da Interface
-    const stepIdentification = document.getElementById('step-identification');
-    const phoneCheckInput = document.getElementById('phone-check');
-    const checkBtn = document.getElementById('check-btn');
-
+    // Referências do DOM
     const publicForm = document.getElementById('public-agendamento-form');
-    const welcomeMsg = document.getElementById('welcome-msg');
-
-    // Referências do Histórico
-    const myAppointmentsSection = document.getElementById('my-appointments-section');
-    const myAppointmentsList = document.getElementById('my-appointments-list');
-
-    const inputNome = document.getElementById('cliente-nome');
+    const btnBuscar = document.getElementById('btn-buscar-cliente');
     const inputTelefone = document.getElementById('cliente-telefone');
+    const inputNome = document.getElementById('cliente-nome');
     const inputEndereco = document.getElementById('cliente-endereco');
     const inputMotivo = document.getElementById('motivo');
-    const categoriesContainer = document.getElementById('categories-container');
-
+    const selectCategoria = document.getElementById('categoria-servico');
     const dataInput = document.getElementById('data-agendamento');
     const timeSlotsContainer = document.getElementById('time-slots');
     const messageBox = document.getElementById('message-box');
     const submitBtn = document.getElementById('submit-btn');
+    const historicoContainer = document.getElementById('historico-container');
+    const historicoLista = document.getElementById('historico-lista');
 
     let selectedTimeSlot = null;
-    let selectedCategory = null;
+    let clienteIdEncontrado = null; // Armazena o ID se o cliente for encontrado
 
-    // --- CONFIGURAÇÃO DAS CATEGORIAS ---
-    const CATEGORIES = [
-        { id: 'cameras', label: 'Câmeras', emoji: '📷' },
-        { id: 'redes', label: 'Redes / Wi-Fi', emoji: '🌐' },
-        { id: 'cerca', label: 'Cerca Elétrica', emoji: '⚡' },
-        { id: 'acesso', label: 'Controle Acesso', emoji: '🔐' },
-        { id: 'interfone', label: 'Interfone', emoji: '📞' },
-        { id: 'outros', label: 'Outros', emoji: '🛠️' }
-    ];
-
-    function renderizarCategorias() {
-        if (!categoriesContainer) return;
-        categoriesContainer.innerHTML = '';
-        CATEGORIES.forEach(cat => {
-            const card = document.createElement('div');
-            card.className = 'category-card';
-            card.innerHTML = `
-                <div class="category-emoji">${cat.emoji}</div>
-                <div class="category-label">${cat.label}</div>
-            `;
-            card.addEventListener('click', () => {
-                document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
-                card.classList.add('selected');
-                selectedCategory = cat.label;
-            });
-            categoriesContainer.appendChild(card);
-        });
-    }
-
-    const PREDEFINED_SLOTS = [
-        { id: 's1', label: '09:00 - 11:00', startHour: 9 },
-        { id: 's2', label: '13:00 - 15:00', startHour: 13 },
-        { id: 's3', label: '16:00 - 18:00', startHour: 16 },
-    ];
-
-    // --- MÁSCARA PADRÃO (IDÊNTICA AO CLIENTES.JS) ---
+    // --- MÁSCARA DE TELEFONE ---
     const aplicarMascaraTelefone = (valor) => {
         if (!valor) return "";
         let v = valor.replace(/\D/g, "").substring(0, 11);
@@ -80,281 +37,258 @@ document.addEventListener('DOMContentLoaded', function () {
         return v;
     };
 
-    const handlePhoneInput = (e) => {
+    inputTelefone.addEventListener('input', (e) => {
         e.target.value = aplicarMascaraTelefone(e.target.value);
-    };
+    });
 
-    if (phoneCheckInput) {
-        phoneCheckInput.addEventListener('input', handlePhoneInput);
-        // Adiciona suporte ao ENTER para validar
-        phoneCheckInput.addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') {
-                checkBtn.click();
-            }
-        });
-    }
-    if (inputTelefone) inputTelefone.addEventListener('input', handlePhoneInput);
+    // --- BUSCA DE CLIENTE E HISTÓRICO ---
+    btnBuscar.addEventListener('click', async () => {
+        const telefone = inputTelefone.value;
+        if (telefone.length < 14) { // (xx) 9xxxx-xxxx
+            alert('Por favor, digite um telefone válido.');
+            return;
+        }
 
+        btnBuscar.disabled = true;
+        btnBuscar.innerText = 'Buscando...';
+        historicoContainer.style.display = 'none';
+        historicoLista.innerHTML = '';
+        clienteIdEncontrado = null;
 
-    // --- PASSO 1: VERIFICAR TELEFONE E BUSCAR CLIENTE ---
-    if (checkBtn) {
-        checkBtn.addEventListener('click', async (e) => {
-            e.preventDefault();
-
-            const rawPhone = phoneCheckInput.value.replace(/\D/g, "");
-
-            if (rawPhone.length < 10) {
-                alert("Por favor, digite um telefone válido com DDD (ex: 11999999999).");
-                return;
-            }
-
-            // Formata o telefone exatamente como deve estar no banco
-            const formattedForDb = aplicarMascaraTelefone(rawPhone);
-            console.log("Buscando cliente com telefone:", formattedForDb);
-
-            checkBtn.disabled = true;
-            checkBtn.innerHTML = '<span style="font-size:1.2em">⌛</span>'; // Loading simples
-
-            try {
-                // 1. Busca cadastro do cliente
-                const clientesSnapshot = await db.collection('clientes')
-                    .where('telefone', '==', formattedForDb)
-                    .limit(1)
-                    .get();
-
-                console.log("Resultado da busca:", clientesSnapshot.empty ? "Não encontrado" : "Encontrado");
-
-                // Transição de tela (ocorre independente de encontrar ou não, para permitir cadastro)
-                stepIdentification.style.display = 'none';
-                publicForm.style.display = 'block';
-                inputTelefone.value = formattedForDb;
-                renderizarCategorias();
-
-                if (!clientesSnapshot.empty) {
-                    // Cliente JÁ EXISTE
-                    const cliente = clientesSnapshot.docs[0].data();
-                    inputNome.value = cliente.nome || '';
-                    inputEndereco.value = cliente.endereco || '';
-
-                    // Mensagem de boas vindas personalizada
-                    const primeiroNome = cliente.nome ? cliente.nome.split(' ')[0] : 'Cliente';
-                    welcomeMsg.innerHTML = `👋 Olá de novo, <strong>${primeiroNome}</strong>!`;
-                    welcomeMsg.style.display = 'block';
-                    welcomeMsg.style.backgroundColor = '#d1e7dd'; // Verde claro
-                    welcomeMsg.style.color = '#0f5132';
-                } else {
-                    // Cliente NOVO
-                    welcomeMsg.innerHTML = "👋 Olá! Complete seu cadastro abaixo para agendar.";
-                    welcomeMsg.style.display = 'block';
-                    welcomeMsg.style.backgroundColor = '#e3f2fd'; // Azul claro
-                    welcomeMsg.style.color = '#0d47a1';
-                    inputNome.focus();
-                }
-
-                // 2. Busca Histórico de Solicitações
-                carregarMeusAgendamentos(formattedForDb);
-
-            } catch (error) {
-                console.error("Erro ao verificar telefone:", error);
-                alert("Erro de conexão. Verifique se você está online.");
-                // Reseta o botão em caso de erro
-                stepIdentification.style.display = 'block';
-                publicForm.style.display = 'none';
-                checkBtn.disabled = false;
-                checkBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
-            }
-        });
-    }
-
-    // --- FUNÇÃO: CARREGAR MEUS AGENDAMENTOS ---
-    async function carregarMeusAgendamentos(telefone) {
         try {
-            console.log("Carregando histórico para:", telefone);
-
-            const snapshot = await db.collection('agendamentos')
-                .where('clienteTelefone', '==', telefone)
-                .orderBy('dataHora', 'desc')
-                .limit(5)
-                .get();
+            // 1. Buscar Cliente
+            const clientesRef = db.collection('clientes');
+            const snapshot = await clientesRef.where('telefone', '==', telefone).get();
 
             if (!snapshot.empty) {
-                let html = '';
-                snapshot.forEach(doc => {
-                    const ag = doc.data();
-                    let dataFormatada = "--/--";
-                    let horaFormatada = "--:--";
+                const clienteDoc = snapshot.docs[0];
+                const cliente = clienteDoc.data();
+                clienteIdEncontrado = clienteDoc.id;
 
-                    if (ag.dataHora && ag.dataHora.toDate) {
-                        const dataObj = ag.dataHora.toDate();
-                        dataFormatada = dataObj.toLocaleDateString('pt-BR');
-                        horaFormatada = dataObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                    }
+                // Preencher campos
+                inputNome.value = cliente.nome || '';
+                inputEndereco.value = cliente.endereco || '';
 
-                    let statusBadge = 'Aguardando';
-                    let statusClass = 'status-waiting';
-
-                    if (ag.status === 'Confirmado') {
-                        statusBadge = 'Confirmado';
-                        statusClass = 'status-confirmed';
-                    } else if (ag.status === 'Finalizado') {
-                        statusBadge = 'Concluído';
-                        statusClass = 'status-done';
-                    } else if (ag.status === 'Cancelado') {
-                        statusBadge = 'Cancelado';
-                        statusClass = 'status-cancelled';
-                    }
-
-                    html += `
-                        <div class="appointment-card">
-                            <div class="app-date">
-                                <span class="app-day">${dataFormatada}</span>
-                                <span class="app-time">${horaFormatada}</span>
-                            </div>
-                            <div class="app-info">
-                                <span class="app-cat">${ag.categoria || 'Serviço'}</span>
-                                <span class="app-status ${statusClass}">${statusBadge}</span>
-                            </div>
-                        </div>
-                    `;
-                });
-                myAppointmentsList.innerHTML = html;
-                myAppointmentsSection.style.display = 'block';
+                // 2. Buscar Histórico (Atendimentos + Agendamentos)
+                await buscarHistorico(clienteIdEncontrado, telefone);
             } else {
-                myAppointmentsSection.style.display = 'none';
+                alert('Cliente não encontrado. Por favor, preencha seus dados.');
+                inputNome.value = '';
+                inputEndereco.value = '';
+                inputNome.focus();
             }
+
         } catch (error) {
-            console.log("Nota: Histórico não carregou (possível falta de índice composto no Firestore).", error);
-            myAppointmentsSection.style.display = 'none';
+            console.error("Erro ao buscar cliente:", error);
+            alert('Erro ao buscar cliente: ' + error.message);
+        } finally {
+            btnBuscar.disabled = false;
+            btnBuscar.innerText = 'Buscar';
+        }
+    });
+
+    async function buscarHistorico(clienteId, telefone) {
+        try {
+            const historico = [];
+
+            // Buscar Atendimentos (Concluídos)
+            const atendimentosRef = db.collection('atendimentos');
+            // Nota: Ordenação feita no cliente para evitar erro de índice composto
+            const atendimentosSnapshot = await atendimentosRef
+                .where('clienteId', '==', clienteId)
+                .get();
+
+            atendimentosSnapshot.forEach(doc => {
+                const dados = doc.data();
+                historico.push({
+                    tipo: 'Atendimento',
+                    data: dados.dataConclusao ? dados.dataConclusao.toDate() : null,
+                    descricao: dados.problema || 'Sem descrição',
+                    status: 'Concluído'
+                });
+            });
+
+            // Buscar Agendamentos (Pendentes/Futuros) - Fallback por telefone se ID não estiver salvo
+            const agendamentosRef = db.collection('agendamentos');
+            const agendamentosSnapshot = await agendamentosRef
+                .where('clienteTelefone', '==', telefone)
+                .get();
+
+            agendamentosSnapshot.forEach(doc => {
+                const dados = doc.data();
+                historico.push({
+                    tipo: 'Agendamento',
+                    data: dados.dataHora ? dados.dataHora.toDate() : null,
+                    descricao: dados.categoria ? `[${dados.categoria}] ${dados.problema}` : dados.problema,
+                    status: dados.status || 'Pendente'
+                });
+            });
+
+            // Ordenar por data (mais recente primeiro)
+            historico.sort((a, b) => {
+                if (!a.data) return 1;
+                if (!b.data) return -1;
+                return b.data - a.data;
+            });
+
+            // Exibir top 3
+            if (historico.length > 0) {
+                historico.slice(0, 3).forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'historico-item';
+                    const dataStr = item.data ? item.data.toLocaleDateString('pt-BR') : 'Data desc.';
+                    div.innerHTML = `
+                        <span class="historico-data">${item.tipo} - ${dataStr} (${item.status})</span>
+                        <div>${item.descricao}</div>
+                    `;
+                    historicoLista.appendChild(div);
+                });
+                historicoContainer.style.display = 'block';
+            }
+
+        } catch (error) {
+            console.error("Erro ao buscar histórico:", error);
         }
     }
 
-    // --- PASSO 2: SELEÇÃO DE DATA E HORÁRIO ---
-    const setMinDate = () => {
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const dd = String(today.getDate()).padStart(2, '0');
-        dataInput.setAttribute('min', `${yyyy}-${mm}-${dd}`);
-    };
 
-    if (dataInput) {
-        dataInput.addEventListener('change', async () => {
-            const selectedDateStr = dataInput.value;
-            if (!selectedDateStr) {
-                timeSlotsContainer.innerHTML = '<p class="empty-slot-msg">Selecione uma data primeiro.</p>';
-                return;
-            }
+    // --- SELEÇÃO DE DATA E HORÁRIO ---
+    const PREDEFINED_SLOTS = [
+        { id: 's1', label: '09:00 - 11:00', startHour: 9 },
+        { id: 's2', label: '13:00 - 15:00', startHour: 13 },
+        { id: 's3', label: '16:00 - 18:00', startHour: 16 },
+    ];
 
-            timeSlotsContainer.innerHTML = '<p class="empty-slot-msg">Verificando disponibilidade...</p>';
+    // Definir data mínima como hoje
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    dataInput.setAttribute('min', `${yyyy}-${mm}-${dd}`);
 
-            try {
-                // Ajuste de fuso horário para garantir o dia correto
-                const dataInicio = new Date(selectedDateStr + 'T00:00:00');
-                const dataFim = new Date(selectedDateStr + 'T23:59:59');
+    dataInput.addEventListener('change', async () => {
+        const selectedDateStr = dataInput.value;
+        if (!selectedDateStr) {
+            timeSlotsContainer.innerHTML = '<p style="grid-column: 1 / -1; color: #777;">Selecione uma data primeiro.</p>';
+            return;
+        }
 
-                const timestampInicio = firebase.firestore.Timestamp.fromDate(dataInicio);
-                const timestampFim = firebase.firestore.Timestamp.fromDate(dataFim);
+        timeSlotsContainer.innerHTML = '<p style="grid-column: 1 / -1;">Verificando disponibilidade...</p>';
 
-                const query = db.collection('agendamentos')
-                    .where('dataHora', '>=', timestampInicio)
-                    .where('dataHora', '<=', timestampFim);
+        try {
+            const dataInicio = new Date(selectedDateStr + 'T00:00:00');
+            const dataFim = new Date(selectedDateStr + 'T23:59:59');
 
-                const snapshot = await query.get();
+            const timestampInicio = firebase.firestore.Timestamp.fromDate(dataInicio);
+            const timestampFim = firebase.firestore.Timestamp.fromDate(dataFim);
 
-                const horasOcupadas = snapshot.docs.map(doc => {
-                    // Proteção caso a dataHora seja inválida
-                    return doc.data().dataHora ? doc.data().dataHora.toDate().getHours() : -1;
-                });
+            const query = db.collection('agendamentos')
+                .where('dataHora', '>=', timestampInicio)
+                .where('dataHora', '<=', timestampFim);
 
-                renderizarSlots(horasOcupadas);
+            const snapshot = await query.get();
+            const horasOcupadas = snapshot.docs.map(doc => {
+                return doc.data().dataHora ? doc.data().dataHora.toDate().getHours() : -1;
+            });
 
-            } catch (error) {
-                console.error("Erro ao verificar horários:", error);
-                timeSlotsContainer.innerHTML = '<p style="color: red; text-align:center;">Erro ao verificar horários. Tente novamente.</p>';
-            }
-        });
-    }
+            renderizarSlots(horasOcupadas);
 
-    function renderizarSlots(horasOcupadas = []) {
+        } catch (error) {
+            console.error("Erro ao verificar horários:", error);
+            timeSlotsContainer.innerHTML = '<p style="color: red;">Erro ao verificar horários.</p>';
+        }
+    });
+
+    function renderizarSlots(horasOcupadas) {
         timeSlotsContainer.innerHTML = '';
         selectedTimeSlot = null;
 
         PREDEFINED_SLOTS.forEach(slot => {
             const isOcupado = horasOcupadas.includes(slot.startHour);
-
             const slotDiv = document.createElement('div');
-            slotDiv.classList.add('time-slot');
-            slotDiv.innerText = slot.label;
-            slotDiv.dataset.startHour = slot.startHour;
-
+            slotDiv.className = 'time-slot';
             if (isOcupado) {
                 slotDiv.classList.add('disabled');
-                slotDiv.title = "Horário indisponível";
+                slotDiv.innerText = `${slot.label} (Ocupado)`;
             } else {
+                slotDiv.innerText = slot.label;
                 slotDiv.addEventListener('click', () => {
                     document.querySelectorAll('.time-slot').forEach(el => el.classList.remove('selected'));
                     slotDiv.classList.add('selected');
-                    selectedTimeSlot = slotDiv;
+                    selectedTimeSlot = slot;
                 });
             }
             timeSlotsContainer.appendChild(slotDiv);
         });
     }
 
-    // --- ENVIO FINAL ---
-    if (publicForm) {
-        publicForm.addEventListener('submit', async (event) => {
-            event.preventDefault();
+    // --- ENVIO DO FORMULÁRIO ---
+    publicForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
 
-            if (!selectedCategory) { alert('Por favor, selecione o tipo de serviço (ícones acima).'); return; }
-            if (!selectedTimeSlot) { alert('Por favor, selecione um horário disponível.'); return; }
+        if (!selectedTimeSlot) {
+            alert('Por favor, selecione um horário.');
+            return;
+        }
 
-            submitBtn.disabled = true;
-            submitBtn.innerText = 'Enviando...';
+        const categoria = selectCategoria.value;
+        if (!categoria) {
+            alert('Por favor, selecione uma categoria de serviço.');
+            return;
+        }
 
-            try {
-                const dataStr = dataInput.value;
-                const horaInicio = parseInt(selectedTimeSlot.dataset.startHour);
-                const dataAgendamento = new Date(dataStr + 'T00:00:00');
-                dataAgendamento.setHours(horaInicio);
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Enviando...';
 
-                const telefoneFormatado = aplicarMascaraTelefone(inputTelefone.value);
+        try {
+            const dataStr = dataInput.value;
+            const dataAgendamento = new Date(dataStr + 'T00:00:00');
+            dataAgendamento.setHours(selectedTimeSlot.startHour);
 
-                await db.collection('agendamentos').add({
-                    clienteNome: inputNome.value,
-                    clienteTelefone: telefoneFormatado,
-                    clienteEndereco: inputEndereco.value,
-                    categoria: selectedCategory,
-                    problema: `[${selectedCategory}] ${inputMotivo.value}`,
-                    dataHora: firebase.firestore.Timestamp.fromDate(dataAgendamento),
-                    status: 'Pendente-Validacao',
-                    criadoEm: firebase.firestore.FieldValue.serverTimestamp()
-                });
+            const agendamentoData = {
+                clienteNome: inputNome.value,
+                clienteTelefone: inputTelefone.value,
+                clienteEndereco: inputEndereco.value,
+                motivo: inputMotivo.value, // Mantendo compatibilidade
+                problema: inputMotivo.value, // Campo usado no painel
+                categoria: categoria,
+                dataHora: firebase.firestore.Timestamp.fromDate(dataAgendamento),
+                status: 'Pendente',
+                criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+            };
 
-                publicForm.style.display = 'none';
-                document.querySelector('.hero h1').innerText = "Solicitação Enviada!";
-
-                messageBox.innerHTML = `
-                    <h3 style="margin-top:0; color: #155724;">Sucesso!</h3>
-                    <p>Recebemos seu pedido para <strong>${dataInput.value.split('-').reverse().join('/')}</strong>.</p>
-                    <p>Em breve confirmaremos pelo WhatsApp.</p>
-                    <button onclick="location.reload()" class="main-action" style="margin-top:15px; width:auto;">Novo Agendamento</button>
-                `;
-                messageBox.className = 'success';
-                messageBox.style.display = 'block';
-
-                carregarMeusAgendamentos(telefoneFormatado);
-
-            } catch (error) {
-                console.error("Erro no envio:", error);
-                messageBox.innerHTML = 'Erro ao enviar. Tente novamente.';
-                messageBox.className = 'error';
-                messageBox.style.display = 'block';
-                submitBtn.disabled = false;
-                submitBtn.innerText = 'Confirmar Solicitação';
+            // Se identificou cliente, salva o ID
+            if (clienteIdEncontrado) {
+                agendamentoData.clienteId = clienteIdEncontrado;
             }
-        });
-    }
 
-    setMinDate();
+            await db.collection('agendamentos').add(agendamentoData);
+
+            publicForm.reset();
+            historicoContainer.style.display = 'none';
+            timeSlotsContainer.innerHTML = '<p style="grid-column: 1 / -1; color: #777;">Selecione uma data para ver os horários.</p>';
+
+            messageBox.className = 'success'; // Requer estilo CSS para .success
+            messageBox.style.display = 'block';
+            messageBox.style.backgroundColor = '#d4edda';
+            messageBox.style.color = '#155724';
+            messageBox.style.padding = '15px';
+            messageBox.style.borderRadius = '5px';
+            messageBox.style.marginTop = '20px';
+            messageBox.innerHTML = `
+                <h3>Solicitação Enviada com Sucesso!</h3>
+                <p>Agendado para: <strong>${dataStr.split('-').reverse().join('/')} às ${selectedTimeSlot.label}</strong></p>
+                <p>Entraremos em contato para confirmar.</p>
+            `;
+
+            // Ocultar formulário após sucesso
+            publicForm.style.display = 'none';
+
+        } catch (error) {
+            console.error("Erro ao salvar agendamento:", error);
+            alert('Erro ao enviar solicitação. Tente novamente.');
+            submitBtn.disabled = false;
+            submitBtn.innerText = 'Solicitar Agendamento';
+        }
+    });
 });

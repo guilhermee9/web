@@ -31,12 +31,13 @@
 body {
     font-family: sans-serif;
     margin: 0;
-    padding: 15px;
+    padding: 0;
     background-color: #f4f4f4;
 }
 
 .container {
     max-width: 600px;
+    width: 90%;
     margin: auto;
     margin-top: 15px;
     background: white;
@@ -108,29 +109,51 @@ button:hover {
     margin: 5px 0;
 }
 
-/* --- Estilos Gerais --- */
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     margin: 0;
     background-color: #f4f4f8;
     transition: margin-left .5s;
-    /* Animação do conteúdo principal */
 }
 
-/* --- Cabeçalho --- */
-header {
+.top-bar {
     background-color: #007bff;
-    color: white;
-    padding: 10px 15px;
-    display: flex;
-    align-items: center;
+    padding: 8px 0;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
 }
 
-header h2 {
+.top-bar-content {
+    max-width: 800px;
+    width: 90%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.top-bar h2 {
     margin: 0;
     font-size: 1.2em;
     color: white;
+    text-align: left;
+}
+
+.hero-banner {
+    width: 100%;
+    height: 150px;
+    background-image: url('img/header.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-bottom-left-radius: 50% 20px;
+    border-bottom-right-radius: 50% 20px;
+    margin-bottom: -40px;
+    position: relative;
+    z-index: 0;
 }
 
 .menu-icon {
@@ -139,14 +162,11 @@ header h2 {
     padding: 5px 15px 5px 0;
 }
 
-/* --- Sidebar (Menu Lateral) --- */
 .sidebar {
     height: 100%;
     width: 0;
-    /* Começa fechado */
     position: fixed;
     z-index: 2;
-    /* Fica acima de tudo */
     top: 0;
     left: 0;
     background-color: #343a40;
@@ -176,7 +196,6 @@ header h2 {
     margin-left: 50px;
 }
 
-/* --- Conteúdo Principal --- */
 #main-content {
     padding: 0;
     transition: margin-left .5s;
@@ -184,6 +203,7 @@ header h2 {
 
 .container {
     max-width: 800px;
+    width: 90%;
     margin: 20px auto;
     background: white;
     padding: 20px;
@@ -191,7 +211,6 @@ header h2 {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
-/* --- Formulários --- */
 form div {
     margin-bottom: 15px;
 }
@@ -217,11 +236,9 @@ textarea {
 .form-grid {
     display: grid;
     grid-template-columns: 1fr;
-    /* Padrão de 1 coluna para mobile */
     gap: 15px;
 }
 
-/* --- Botões --- */
 button {
     width: 100%;
     padding: 12px;
@@ -244,10 +261,8 @@ button:hover {
     font-size: 14px;
 }
 
-/* --- Tabelas Responsivas --- */
 .table-responsive {
     overflow-x: auto;
-    /* Permite rolar a tabela horizontalmente em telas pequenas */
     margin-top: 15px;
 }
 
@@ -267,7 +282,6 @@ th {
     background-color: #f2f2f2;
 }
 
-/* --- Seção de Total --- */
 .total {
     text-align: right;
     font-size: 1.2em;
@@ -275,20 +289,14 @@ th {
     margin-top: 20px;
 }
 
-/* --- Media Queries para Telas Maiores (Desktop) --- */
 @media screen and (min-width: 600px) {
     .form-grid {
         grid-template-columns: 1fr 1fr;
-        /* Duas colunas em telas maiores */
     }
 }
 
-/* Adicionar ao final do style.css */
-
-/* Estilo para o botão secundário de listar */
 .secondary-action {
     background-color: #6c757d;
-    /* Um cinza neutro */
     margin-top: 20px;
 }
 
@@ -296,15 +304,12 @@ th {
     background-color: #5a6268;
 }
 
-/* Wrapper da lista de clientes */
 #lista-clientes-wrapper {
     margin-top: 15px;
     padding: 15px;
     border: 1px solid #eee;
     border-radius: 8px;
-    /* Animação de expandir/recolher */
     max-height: 5000px;
-    /* Um valor alto para permitir o conteúdo */
     overflow: hidden;
     transition: max-height 0.7s ease-in-out;
 }
@@ -312,22 +317,17 @@ th {
 .lista-oculta {
     max-height: 0;
     padding-top: 0 !important;
-    /* !important garante a sobreposição */
     padding-bottom: 0 !important;
     margin-top: 0 !important;
     border-width: 0 !important;
     overflow: hidden;
-    /* Essencial para o efeito de recolher */
-    /* A animação de transição já está no elemento base, o que é o correto. */
 }
 
 
-/* Estilo do campo de busca */
 #campo-busca {
     margin-bottom: 15px;
 }
 
-/* Estilo para o filtro de alfabeto */
 #filtro-alfabeto {
     display: flex;
     flex-wrap: wrap;
@@ -348,16 +348,12 @@ th {
     background-color: #e2e6ea;
 }
 
-/* Estilo para a letra ativa no filtro */
 #filtro-alfabeto span.active {
     background-color: #007bff;
     color: white;
     border-color: #007bff;
 }
 
-/* Adicionar ao final do style.css */
-
-/* Estilos para as opções de ordenação */
 .sort-options {
     margin-bottom: 15px;
     display: flex;
@@ -385,8 +381,6 @@ th {
     border-color: #007bff;
 }
 
-/* Adicionar ao final do style.css */
-
 .inline-add-btn {
     width: auto;
     display: inline-block;
@@ -396,26 +390,19 @@ th {
     line-height: 24px;
     font-weight: bold;
     background-color: #28a745;
-    /* Verde */
     border-radius: 50%;
-    /* Deixa o botão redondo */
 }
 
 .inline-add-btn:hover {
     background-color: #218838;
 }
 
-/* Adicionar ao final do style.css */
-
-/* Wrapper para o autocomplete para posicionar a lista de sugestões */
 .autocomplete-wrapper {
     position: relative;
 }
 
-/* Lista de sugestões */
 .suggestions-list {
     display: none;
-    /* Começa oculta */
     position: absolute;
     border: 1px solid #ddd;
     border-top: none;
@@ -424,7 +411,6 @@ th {
     max-height: 200px;
     overflow-y: auto;
     z-index: 1000;
-    /* Garante que fique sobre outros elementos */
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     border-radius: 0 0 4px 4px;
 }
@@ -445,14 +431,10 @@ th {
 
 a.item-actions {
     display: inline-block;
-    /* Faz o link respeitar padding e margens corretamente */
     text-decoration: none;
-    /* Remove o sublinhado */
     color: white !important;
-    /* Força a cor do texto a ser branca */
     text-align: center;
     line-height: 1.5;
-    /* Alinha o texto verticalmente de forma mais consistente */
 }
 
 .orcamento-card {
@@ -465,7 +447,6 @@ a.item-actions {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    /* Espaçamento entre as seções do card */
 }
 
 .agendamento-card {
@@ -491,15 +472,12 @@ a.item-actions {
     padding: 3px 8px;
     border-radius: 12px;
     background-color: #ffc107;
-    /* Amarelo para 'Pendente' */
     color: #333;
 }
 
-/* Usaremos Grid para organizar os detalhes de forma limpa */
 .card-details {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    /* Duas colunas */
     gap: 10px;
     font-size: 0.9em;
     color: #555;
@@ -516,10 +494,8 @@ a.item-actions {
 
 .card-actions {
     text-align: right;
-    /* Alinha o botão "Ver" à direita */
 }
 
-/* Garantindo que o botão dentro do card se comporte bem */
 .card-actions .item-actions {
     width: auto;
     padding: 6px 18px;
@@ -545,14 +521,12 @@ a.item-actions {
     font-weight: 500;
     color: #333;
     flex-grow: 1;
-    /* Faz a descrição ocupar o espaço disponível */
 }
 
 .item-info .preco {
     font-weight: bold;
     color: #007bff;
     white-space: nowrap;
-    /* Impede que o preço quebre a linha */
 }
 
 .item-actions-row {
@@ -561,9 +535,7 @@ a.item-actions {
     border-top: 1px solid #f1f1f1;
     display: flex;
     justify-content: flex-end;
-    /* Alinha os botões à direita */
     gap: 10px;
-    /* Espaço entre os botões */
 }
 
 #atendimento-container {
@@ -638,7 +610,6 @@ a.item-actions {
     opacity: 0.7;
 }
 
-/* Estilos para as mensagens de sucesso/erro no index.html */
 #message-box {
     display: none;
     padding: 15px;
@@ -662,7 +633,6 @@ a.item-actions {
 
 .hidden-fields {
     display: none;
-    /* Começa oculto por padrão */
     padding-top: 10px;
     border-top: 1px solid #eee;
     margin-top: 10px;
@@ -670,901 +640,272 @@ a.item-actions {
 
 #login-btn {
     display: inline-block;
-    padding: 6px 0px;
-    /* Padding vertical, horizontal 0 */
-    background-color: #f8f9fa;
+    padding: 6px 15px;
+    background-color: white;
     color: #007bff;
-    border: 1px solid #007bff;
+    border: 1px solid white;
     text-decoration: none;
     font-size: 14px;
     font-weight: bold;
     border-radius: 4px;
     transition: background-color 0.2s, color 0.2s;
     white-space: nowrap;
-    /* Garante que "Login" não quebre a linha */
-
-    width: 75px;
-    /* Largura fixa para balancear com o espaçador */
     text-align: center;
-    box-sizing: border-box;
-    /* Garante que o padding não quebre a largura */
 }
 
 #login-btn:hover {
-    background-color: #007bff;
-    color: white;
+    background-color: #e2e6ea;
+    color: #0056b3;
 }
 
-.categories-scroll {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    padding-bottom: 10px;
-    /* Espaço para a barra de rolagem */
-    padding-left: 2px;
-    /* Espaço visual no início */
-
-    /* Suavidade no iOS */
-    -webkit-overflow-scrolling: touch;
-
-    /* Esconder barra de rolagem (opcional) */
-    scrollbar-width: none;
-    /* Firefox */
-}
-
-.categories-scroll::-webkit-scrollbar {
-    display: none;
-    /* Chrome/Safari */
-}
-
-/* Card Individual de Categoria */
-.category-card {
-    min-width: 100px;
-    height: 100px;
-    background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
-    flex-shrink: 0;
-    /* Garante que não encolha */
-    user-select: none;
-}
-
-.category-card:hover {
-    border-color: #007bff;
-    transform: translateY(-2px);
-}
-
-.category-card.selected {
-    border-color: #007bff;
-    background-color: #e7f1ff;
-    /* Azul bem claro */
-    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.2);
-    transform: scale(1.05);
-}
-
-.category-emoji {
-    font-size: 2.5em;
-    /* Emoji maior como pedido */
-    margin-bottom: 8px;
-}
-
-.category-label {
-    font-size: 0.85em;
-    font-weight: 600;
-    color: #555;
-    text-align: center;
-}
-
-/* Ajuste responsivo para telas muito pequenas */
-@media screen and (max-width: 350px) {
-    .category-card {
-        min-width: 90px;
-        height: 90px;
-    }
-
-    .category-emoji {
-        font-size: 2em;
-    }
-}
-
-/* ... (todo o seu CSS existente) ... */
-
-/* ▼▼▼ ADICIONE ESTE BLOCO NO FINAL ▼▼▼ */
-
-/* Container de Categorias (Rolagem Horizontal) */
-.categories-scroll {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    padding-bottom: 10px;
-    /* Espaço para a barra de rolagem */
-    padding-left: 2px;
-    /* Espaço visual no início */
-
-    /* Suavidade no iOS */
-    -webkit-overflow-scrolling: touch;
-
-    /* Esconder barra de rolagem (opcional) */
-    scrollbar-width: none;
-    /* Firefox */
-}
-
-.categories-scroll::-webkit-scrollbar {
-    display: none;
-    /* Chrome/Safari */
-}
-
-/* Card Individual de Categoria */
-.category-card {
-    min-width: 100px;
-    height: 100px;
-    background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
-    flex-shrink: 0;
-    /* Garante que não encolha */
-    user-select: none;
-}
-
-.category-card:hover {
-    border-color: #007bff;
-    transform: translateY(-2px);
-}
-
-.category-card.selected {
-    border-color: #007bff;
-    background-color: #e7f1ff;
-    /* Azul bem claro */
-    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.2);
-    transform: scale(1.05);
-}
-
-.category-emoji {
-    font-size: 2.5em;
-    /* Emoji maior como pedido */
-    margin-bottom: 8px;
-}
-
-.category-label {
-    font-size: 0.85em;
-    font-weight: 600;
-    color: #555;
-    text-align: center;
-}
-
-/* Ajuste responsivo para telas muito pequenas */
-@media screen and (max-width: 350px) {
-    .category-card {
-        min-width: 90px;
-        height: 90px;
-    }
-
-    .category-emoji {
-        font-size: 2em;
-    }
-}
-
-body.public-app {
-    background-color: #f8f9fa;
-    /* Fundo cinza bem clarinho */
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-}
-
-/* Hero Section Renovada */
-.public-app .hero {
-    background: linear-gradient(135deg, #0061f2 0%, #00ba88 100%);
-    /* Degradê Azul para Verde Água */
-    color: white;
-    padding: 40px 20px 60px;
-    /* Espaço extra embaixo para o container subir */
-    text-align: center;
-    border-radius: 0 0 30px 30px;
-    margin-bottom: 0;
-    /* Container vai sobrepor */
-    position: relative;
-    box-shadow: 0 4px 20px rgba(0, 186, 136, 0.2);
-}
-
-.public-app .hero-img {
-    width: 70px;
-    height: 70px;
-    background-color: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(5px);
-    border-radius: 20px;
-    margin: 0 auto 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 32px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-}
-
-.public-app .hero h1 {
-    font-size: 1.6em;
-    font-weight: 700;
-    margin-bottom: 5px;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.public-app .hero p {
-    font-size: 0.95em;
-    opacity: 0.9;
-    font-weight: 300;
-}
-
-/* Container Flutuante */
-.public-container {
-    margin-top: -40px;
-    /* Sobe por cima do Hero */
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-    padding: 25px;
-    background: white;
-    position: relative;
-    z-index: 10;
-}
-
-/* Botão Admin Discreto */
-#login-btn {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    background: rgba(255, 255, 255, 0.15);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    font-size: 12px;
-    padding: 6px 12px;
-    border-radius: 20px;
-    text-decoration: none;
-    font-weight: 600;
-    width: auto;
-    /* Override do estilo anterior */
-}
-
-#login-btn:hover {
-    background: white;
-    color: #0061f2;
-}
-
-/* Inputs Modernos */
-.input-group {
-    margin-bottom: 20px;
-}
-
-.input-group label {
-    font-size: 0.85em;
-    color: #666;
-    margin-bottom: 8px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.public-app input[type="text"],
-.public-app input[type="tel"],
-.public-app input[type="date"],
-.public-app textarea {
-    background-color: #f7f9fc;
-    border: 1px solid #e1e5eb;
-    border-radius: 12px;
-    padding: 14px;
-    font-size: 16px;
-    color: #333;
-    transition: all 0.3s ease;
-    width: 100%;
-    box-shadow: none;
-    /* Remove sombras padrão */
-}
-
-.public-app input:focus,
-.public-app textarea:focus {
-    background-color: #fff;
-    border-color: #0061f2;
-    box-shadow: 0 0 0 3px rgba(0, 97, 242, 0.15);
-    outline: none;
-}
-
-/* Passo 1: Telefone */
-.phone-input-wrapper {
+/* Novos estilos para busca e histórico */
+.search-wrapper {
     display: flex;
     gap: 10px;
+    align-items: flex-end;
 }
 
-.phone-input-wrapper input {
+.search-wrapper div {
     flex-grow: 1;
-    font-size: 1.2em;
-    letter-spacing: 1px;
-    font-weight: bold;
-    color: #0061f2;
 }
 
-#check-btn {
-    width: 54px;
-    height: 54px;
-    /* Quadrado com bordas arredondadas */
-    border-radius: 12px;
-    background: #0061f2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.2s;
-    padding: 0;
+#btn-buscar-cliente {
+    padding: 10px 20px;
+    background-color: #17a2b8;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    height: 42px;
+    margin-bottom: 2px;
 }
 
-#check-btn:active {
-    transform: scale(0.95);
+#btn-buscar-cliente:hover {
+    background-color: #138496;
 }
 
-/* Cards de Categoria (Ajustado) */
-.categories-scroll {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    padding: 4px 4px 15px 4px;
-    /* Espaço para sombra */
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-}
-
-.categories-scroll::-webkit-scrollbar {
+#historico-container {
     display: none;
+    margin: 20px 0;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
 }
 
-.category-card {
-    min-width: 90px;
-    height: 100px;
-    /* Mais compacto */
-    background: #fff;
-    border: 1px solid #edf2f7;
-    border-radius: 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
-    position: relative;
+#historico-container h4 {
+    margin-top: 0;
+    color: #495057;
 }
 
-.category-card.selected {
-    border-color: #0061f2;
-    background-color: #f0f7ff;
-    transform: translateY(-4px);
-    box-shadow: 0 8px 15px rgba(0, 97, 242, 0.15);
-}
-
-.category-card.selected::after {
-    content: '✔';
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    font-size: 10px;
-    background: #0061f2;
-    color: white;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.category-emoji {
-    font-size: 28px;
-    margin-bottom: 8px;
-}
-
-.category-label {
-    font-size: 0.8em;
-    font-weight: 600;
-    color: #555;
-}
-
-/* Botão Principal */
-.btn-lg {
-    padding: 16px;
-    font-size: 1.1em;
-    border-radius: 12px;
-    background: linear-gradient(to right, #0061f2, #00ba88);
-    box-shadow: 0 4px 15px rgba(0, 97, 242, 0.3);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-top: 10px;
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.btn-lg:active {
-    transform: scale(0.98);
-    box-shadow: 0 2px 8px rgba(0, 97, 242, 0.3);
-}
-
-/* Histórico Bonito */
-#history-section {
-    background: #fff;
-    border: 1px solid #e1e5eb;
-    border-left: 4px solid #00ba88;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-.history-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-}
-
-.history-header h4 {
-    margin: 0;
-    font-size: 0.95em;
-    color: #333;
-}
-
-.history-item {
-    padding: 8px 0;
-    border-bottom: 1px dashed #eee;
-    font-size: 0.85em;
-    color: #666;
-}
-
-/* Mensagem de Boas Vindas */
-#welcome-msg {
-    background-color: #e3f2fd;
-    color: #0d47a1;
-    padding: 12px;
-    border-radius: 8px;
-    font-weight: 600;
-    text-align: center;
-    margin-bottom: 20px;
-    animation: slideDown 0.4s ease-out;
-}
-
-@keyframes slideDown {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.empty-slot-msg {
-    grid-column: 1/-1;
-    text-align: center;
-    padding: 20px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    color: #888;
-    font-style: italic;
-}
-
-.divider {
-    height: 1px;
-    background-color: #eee;
-    margin: 25px 0;
-}
-
-/* ... (mantenha seu CSS antigo aqui) ... */
-
-/* =========================================
-   ESTILOS MODERNOS DO APP DO CLIENTE
-   ========================================= */
-
-body.public-app {
-    background-color: #f4f7f6;
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-}
-
-/* Hero Section */
-.public-app .hero {
-    background: linear-gradient(135deg, #0061f2 0%, #00ba88 100%);
-    color: white;
-    padding: 40px 20px 70px;
-    /* Espaço extra embaixo */
-    text-align: center;
-    border-radius: 0 0 30px 30px;
-    position: relative;
-    box-shadow: 0 4px 15px rgba(0, 186, 136, 0.3);
-}
-
-.public-app .hero-img {
-    width: 60px;
-    height: 60px;
-    background-color: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(5px);
-    border-radius: 20px;
-    margin: 0 auto 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-}
-
-.public-app .hero h1 {
-    font-size: 1.5em;
-    font-weight: 700;
-    margin: 0;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-/* Container Flutuante */
-.public-container {
-    margin-top: -50px !important;
-    /* Sobe por cima do Hero */
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-    padding: 25px;
+.historico-item {
     background: white;
-    position: relative;
-    z-index: 10;
-    max-width: 500px;
-    /* Limita largura em desktop */
+    padding: 10px;
+    margin-bottom: 8px;
+    border-left: 4px solid #007bff;
+    border-radius: 2px;
+    font-size: 0.9em;
 }
 
-/* Inputs */
-.input-group {
-    margin-bottom: 15px;
-}
-
-.input-group label {
-    font-size: 0.85em;
-    color: #555;
-    margin-bottom: 5px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.public-app input,
-.public-app textarea {
-    background-color: #f9f9f9;
-    border: 1px solid #e0e0e0;
-    border-radius: 10px;
-    padding: 12px;
-    font-size: 16px;
-    /* Evita zoom no iOS */
-    color: #333;
-    width: 100%;
-    box-sizing: border-box;
-    transition: 0.3s;
-}
-
-.public-app input:focus,
-.public-app textarea:focus {
-    background-color: #fff;
-    border-color: #0061f2;
-    box-shadow: 0 0 0 3px rgba(0, 97, 242, 0.1);
-    outline: none;
-}
-
-/* Passo 1: Telefone e Botão */
-.phone-input-wrapper {
-    display: flex;
-    gap: 10px;
-    margin-top: 15px;
-}
-
-.phone-input-wrapper input {
-    font-size: 1.2em;
-    letter-spacing: 1px;
-    color: #0061f2;
+.historico-data {
     font-weight: bold;
+    color: #6c757d;
 }
 
-#check-btn {
-    width: 50px;
-    height: 50px;
-    /* Quadrado */
-    border-radius: 10px;
-    background: #0061f2;
+.item-info .descricao {
+    font-weight: 500;
+    color: #333;
+    flex-grow: 1;
+}
+
+.item-info .preco {
+    font-weight: bold;
+    color: #007bff;
+    white-space: nowrap;
+}
+
+.item-actions-row {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f1f1;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    flex-shrink: 0;
+    justify-content: flex-end;
+    gap: 10px;
 }
 
-#check-btn svg {
-    width: 24px;
-    height: 24px;
-    color: white;
+#atendimento-container {
+    border: 1px solid #ccc;
+    padding: 25px;
+    background-color: white;
 }
 
-/* Categorias */
-.categories-scroll {
+.atendimento-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.atendimento-header h2 {
+    margin: 0;
+}
+
+.atendimento-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+}
+
+.atendimento-detalhes p {
+    background-color: #f8f9fa;
+    border-left: 4px solid #007bff;
+    padding: 10px;
+}
+
+.actions-bar {
+    margin-top: 30px;
     display: flex;
     gap: 10px;
-    overflow-x: auto;
-    padding-bottom: 10px;
-    -webkit-overflow-scrolling: touch;
 }
 
-.category-card {
-    min-width: 85px;
-    height: 90px;
-    background: #fff;
-    border: 1px solid #eee;
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.category-card.selected {
-    border-color: #0061f2;
-    background-color: #f0f7ff;
-    box-shadow: 0 4px 10px rgba(0, 97, 242, 0.15);
-    transform: translateY(-2px);
-}
-
-.category-emoji {
-    font-size: 24px;
-    margin-bottom: 5px;
-}
-
-.category-label {
-    font-size: 0.75em;
-    font-weight: 600;
-    color: #555;
-    text-align: center;
-}
-
-/* Horários */
 .time-slots-container {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-    /* Responsivo */
-    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
 }
 
 .time-slot {
-    padding: 10px;
-    font-size: 0.9em;
+    padding: 12px;
+    font-size: 0.95em;
+    font-weight: bold;
     text-align: center;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    background: white;
-    color: #555;
+    border: 1px solid #007bff;
+    border-radius: 4px;
+    color: #007bff;
+    background-color: #fff;
     cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.time-slot:hover {
+    background-color: #f0f8ff;
 }
 
 .time-slot.selected {
-    background-color: #0061f2;
-    color: white;
-    border-color: #0061f2;
+    background-color: #007bff;
+    color: #fff;
 }
 
 .time-slot.disabled {
-    background-color: #f0f0f0;
-    color: #ccc;
+    background-color: #e9ecef;
+    color: #adb5bd;
+    border-color: #ced4da;
     cursor: not-allowed;
-    border-color: #eee;
+    opacity: 0.7;
 }
 
-/* Botão Principal */
-.btn-lg {
-    width: 100%;
+#message-box {
+    display: none;
     padding: 15px;
-    font-size: 1.1em;
-    border-radius: 10px;
-    background: linear-gradient(to right, #0061f2, #00ba88);
-    box-shadow: 0 4px 15px rgba(0, 97, 242, 0.25);
-    margin-top: 15px;
-}
-
-/* Mensagens */
-#welcome-msg {
-    background-color: #e3f2fd;
-    color: #1565c0;
-    padding: 15px;
-    border-radius: 10px;
-    font-weight: 600;
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-.subtitle {
-    text-align: center;
-    color: #777;
-    margin-top: -10px;
-    margin-bottom: 20px;
-    font-size: 0.9em;
-}
-
-.step-box h3 {
-    text-align: center;
-    color: #333;
-    margin-bottom: 5px;
-}
-
-.appointment-card {
-    background-color: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 12px;
-    padding: 15px;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
-}
-
-.app-date {
-    background-color: #f8f9fa;
-    padding: 8px 12px;
-    border-radius: 8px;
-    text-align: center;
-    min-width: 70px;
-    border: 1px solid #eee;
-}
-
-.app-day {
-    display: block;
-    font-size: 0.9em;
-    font-weight: 700;
-    color: #333;
-}
-
-.app-time {
-    display: block;
-    font-size: 0.8em;
-    color: #666;
-    margin-top: 2px;
-}
-
-.app-info {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.app-cat {
-    font-weight: 600;
-    font-size: 1em;
-    color: #333;
-}
-
-.app-status {
-    font-size: 0.75em;
+    margin-top: 20px;
+    border-radius: 5px;
     font-weight: bold;
-    text-transform: uppercase;
-    padding: 3px 8px;
-    border-radius: 4px;
-    width: fit-content;
+    text-align: center;
 }
 
-/* Cores dos Status */
-.status-waiting {
-    background-color: #fff3cd;
-    color: #856404;
-    border: 1px solid #ffeeba;
-}
-
-.status-confirmed {
+#message-box.success {
     background-color: #d4edda;
     color: #155724;
     border: 1px solid #c3e6cb;
 }
 
-.status-done {
-    background-color: #cce5ff;
-    color: #004085;
-    border: 1px solid #b8daff;
+#message-box.error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
 }
 
-.status-cancelled {
-    background-color: #e2e3e5;
-    color: #383d41;
-    border: 1px solid #d6d8db;
+.hidden-fields {
+    display: none;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+    margin-top: 10px;
 }
 
-/* ▼▼▼ ADICIONE ESTE BLOCO NO FINAL ▼▼▼ */
-
-/* Estilos para a lista de "Meus Agendamentos" no Index */
-.appointment-card {
-    background-color: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 12px;
-    padding: 15px;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
-    transition: transform 0.2s;
-}
-
-.appointment-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
-}
-
-.app-date {
-    background-color: #f8f9fa;
-    padding: 8px 12px;
-    border-radius: 8px;
-    text-align: center;
-    min-width: 70px;
-    border: 1px solid #eee;
-}
-
-.app-day {
-    display: block;
-    font-size: 0.9em;
-    font-weight: 700;
-    color: #333;
-}
-
-.app-time {
-    display: block;
-    font-size: 0.8em;
-    color: #666;
-    margin-top: 2px;
-}
-
-.app-info {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.app-cat {
-    font-weight: 600;
-    font-size: 1em;
-    color: #333;
-}
-
-.app-status {
-    font-size: 0.75em;
+#login-btn {
+    display: inline-block;
+    padding: 6px 15px;
+    background-color: white;
+    color: #007bff;
+    border: 1px solid white;
+    text-decoration: none;
+    font-size: 14px;
     font-weight: bold;
-    text-transform: uppercase;
-    padding: 3px 8px;
     border-radius: 4px;
-    width: fit-content;
+    transition: background-color 0.2s, color 0.2s;
+    white-space: nowrap;
+    text-align: center;
 }
 
-/* Cores dos Status */
-.status-waiting {
-    background-color: #fff3cd;
-    color: #856404;
-    border: 1px solid #ffeeba;
+#login-btn:hover {
+    background-color: #e2e6ea;
+    color: #0056b3;
 }
 
-.status-confirmed {
-    background-color: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
+/* Novos estilos para busca e histórico */
+.search-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
 }
 
-.status-done {
-    background-color: #cce5ff;
-    color: #004085;
-    border: 1px solid #b8daff;
+.search-wrapper div {
+    flex-grow: 1;
 }
 
-.status-cancelled {
-    background-color: #e2e3e5;
-    color: #383d41;
-    border: 1px solid #d6d8db;
+#btn-buscar-cliente {
+    padding: 10px 20px;
+    background-color: #17a2b8;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    height: 42px;
+    margin-bottom: 2px;
+}
+
+#btn-buscar-cliente:hover {
+    background-color: #138496;
+}
+
+#historico-container {
+    display: none;
+    margin: 20px 0;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+}
+
+#historico-container h4 {
+    margin-top: 0;
+    color: #495057;
+}
+
+.historico-item {
+    background: white;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-left: 4px solid #007bff;
+    border-radius: 2px;
+    font-size: 0.9em;
+}
+
+.historico-data {
+    font-weight: bold;
+    color: #6c757d;
+    font-size: 0.85em;
+    display: block;
+    margin-bottom: 4px;
 }

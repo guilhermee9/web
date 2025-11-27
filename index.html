@@ -4,118 +4,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agendamento de Serviços</title>
+    <title>Solicitar Agendamento</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js" defer></script>
 </head>
 
-<body class="public-app">
-
+<body>
     <div id="main-content">
-
-        <!-- Hero Section -->
-        <div class="hero">
-            <a href="agendamento.html" id="login-btn">Área Admin</a>
-            <div class="hero-content">
-                <div class="hero-img">
-                    <span>🛠️</span>
-                </div>
-                <div class="hero-text">
-                    <h1>Bem-vindo!</h1>
-                    <p>Serviços de Manutenção e Reparos</p>
-                </div>
+        <nav class="top-bar">
+            <div class="top-bar-content">
+                <h2>Solicitar Agendamento</h2>
+                <a href="agendamento.html" id="login-btn">Login</a>
             </div>
-        </div>
+        </nav>
 
-        <div class="container public-container">
+        <div class="hero-banner"></div>
 
-            <!-- Passo 1: Identificação -->
-            <div id="step-identification" class="step-box">
-                <h3>Vamos começar?</h3>
-                <p class="subtitle">Informe seu telefone para identificação</p>
+        <div class="container">
+            <p style="text-align: center; color: #555;">Preencha seus dados e escolha o melhor horário para o
+                atendimento.</p>
 
-                <div class="phone-input-wrapper">
-                    <input type="tel" id="phone-check" placeholder="(DD) 99999-9999">
-                    <button id="check-btn">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Passo 2: Formulário Completo -->
-            <form id="public-agendamento-form" style="display: none;" class="fade-in">
-
-                <div id="welcome-msg"></div>
-
-                <div class="input-group">
-                    <label for="cliente-nome">Nome Completo</label>
-                    <input type="text" id="cliente-nome" required placeholder="Como gostaria de ser chamado?">
-                </div>
-
-                <div class="input-group">
-                    <label for="cliente-telefone">Telefone de Contato</label>
-                    <input type="tel" id="cliente-telefone" required readonly
-                        style="background-color: #f0f0f0; color: #555;">
-                </div>
-
-                <div class="input-group">
-                    <label for="cliente-endereco">Endereço</label>
-                    <input type="text" id="cliente-endereco" required placeholder="Rua, Número, Bairro">
-                </div>
-
-                <!-- Seção de Categorias -->
-                <div class="input-group">
-                    <label>O que você precisa?</label>
-                    <div id="categories-container" class="categories-scroll">
-                        <!-- Cards inseridos via JS -->
+            <form id="public-agendamento-form">
+                <div class="search-wrapper">
+                    <div>
+                        <label for="cliente-telefone">Telefone (com WhatsApp):</label>
+                        <input type="tel" id="cliente-telefone" placeholder="(xx) 9xxxx-xxxx" required>
                     </div>
+                    <button type="button" id="btn-buscar-cliente">Buscar</button>
                 </div>
 
-                <div class="input-group">
-                    <label for="motivo">Detalhes do Problema</label>
-                    <textarea id="motivo" rows="3" placeholder="Descreva o que está acontecendo..." required></textarea>
+                <div id="historico-container">
+                    <h4>Histórico de Atendimentos</h4>
+                    <div id="historico-lista"></div>
                 </div>
 
-                <div class="divider"></div>
-
-                <div class="input-group">
-                    <label for="data-agendamento">Melhor Dia</label>
-                    <input type="date" id="data-agendamento" required>
-                </div>
-
-                <div class="input-group">
-                    <label>Horários Disponíveis</label>
+                <div>
+                    <label>Escolha o Horário:</label>
                     <div id="time-slots" class="time-slots-container">
-                        <p class="empty-slot-msg">👆 Selecione uma data acima primeiro.</p>
+                        <p style="grid-column: 1 / -1; color: #777; font-size: 0.9em;">Por favor, selecione uma data
+                            para ver os horários disponíveis.</p>
                     </div>
                 </div>
 
-                <button type="submit" id="submit-btn" class="main-action btn-lg">Confirmar Solicitação</button>
+                <button type="submit" id="submit-btn" class="main-action" style="margin-top: 20px;">Solicitar
+                    Agendamento</button>
             </form>
 
             <div id="message-box"></div>
-
-            <!-- ▼▼▼ SEÇÃO DE MEUS AGENDAMENTOS (HISTÓRICO) ▼▼▼ -->
-            <div id="my-appointments-section"
-                style="display: none; margin-top: 30px; padding-top: 20px; border-top: 2px dashed #eee;">
-                <h3 style="text-align: center; color: #333; margin-bottom: 15px; font-size: 1.1em;">Meus Chamados
-                    Recentes</h3>
-                <div id="my-appointments-list">
-                    <!-- Lista carregada via JS -->
-                </div>
-            </div>
-            <!-- ▲▲▲ FIM DA SEÇÃO ▲▲▲ -->
-
         </div>
     </div>
 
-    <!-- Script específico para esta página -->
     <script src="js/index.js" defer></script>
 </body>
 
