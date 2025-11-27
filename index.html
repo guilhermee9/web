@@ -9,96 +9,16 @@
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js" defer></script>
-
-    <style>
-        /* Estilos específicos para a página pública */
-        body {
-            /* Remove a margem do main-content para a página pública */
-            transition: none;
-        }
-
-        #main-content {
-            margin-left: 0;
-            padding: 0;
-        }
-
-        header {
-            /* Header com título central e botão à direita */
-            justify-content: space-between;
-        }
-
-        .time-slots-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 10px;
-            margin-top: 10px;
-        }
-
-        .time-slot {
-            padding: 12px;
-            font-size: 0.95em;
-            font-weight: bold;
-            text-align: center;
-            border: 1px solid #007bff;
-            border-radius: 4px;
-            color: #007bff;
-            background-color: #fff;
-            cursor: pointer;
-            transition: background-color 0.2s, color 0.2s;
-        }
-
-        .time-slot:hover {
-            background-color: #f0f8ff;
-        }
-
-        .time-slot.selected {
-            background-color: #007bff;
-            color: #fff;
-        }
-
-        .time-slot.disabled {
-            background-color: #e9ecef;
-            color: #adb5bd;
-            border-color: #ced4da;
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-
-        #message-box {
-            display: none;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 5px;
-            font-weight: bold;
-            text-align: center;
-        }
-
-        #message-box.success {
-            background-color: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        #message-box.error {
-            background-color: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-    </style>
 </head>
 
 <body>
-    <!-- Esta página não tem o sidebar, apenas o main-content -->
     <div id="main-content">
-        <header>
-            <!-- ▼▼▼ SEU HEADER FOI ATUALIZADO AQUI ▼▼▼ -->
-            <!-- Espaçador para balancear o botão de login e centralizar o título -->
+        <header class="hero-header">
             <div style="width: 75px;"></div>
 
             <h2 style="flex-grow: 1; text-align: center; margin-left: 0;">Solicitar Agendamento</h2>
 
             <a href="agendamento.html" id="login-btn">Login</a>
-            <!-- ▲▲▲ FIM DA ATUALIZAÇÃO DO HEADER ▲▲▲ -->
         </header>
 
         <div class="container">
@@ -106,14 +26,37 @@
                 atendimento.</p>
 
             <form id="public-agendamento-form">
+                <div class="search-wrapper">
+                    <div>
+                        <label for="cliente-telefone">Telefone (com WhatsApp):</label>
+                        <input type="tel" id="cliente-telefone" placeholder="(xx) 9xxxx-xxxx" required>
+                    </div>
+                    <button type="button" id="btn-buscar-cliente">Buscar</button>
+                </div>
+
+                <div id="historico-container">
+                    <h4>Histórico de Atendimentos</h4>
+                    <div id="historico-lista"></div>
+                </div>
+
                 <div>
                     <label for="cliente-nome">Nome Completo:</label>
                     <input type="text" id="cliente-nome" required>
                 </div>
+
                 <div>
-                    <label for="cliente-telefone">Telefone (com WhatsApp):</label>
-                    <input type="tel" id="cliente-telefone" placeholder="(xx) 9xxxx-xxxx" required>
+                    <label for="categoria-servico">Categoria do Serviço:</label>
+                    <select id="categoria-servico" required
+                        style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; background-color: white;">
+                        <option value="">Selecione uma categoria...</option>
+                        <option value="Câmera">Câmera</option>
+                        <option value="Alarme">Alarme</option>
+                        <option value="Cerca Elétrica">Cerca Elétrica</option>
+                        <option value="Interfone">Interfone</option>
+                        <option value="Outros">Outros</option>
+                    </select>
                 </div>
+
                 <div>
                     <label for="cliente-endereco">Endereço (Rua, N°, Bairro):</label>
                     <input type="text" id="cliente-endereco" required>
@@ -134,7 +77,6 @@
                 <div>
                     <label>Escolha o Horário:</label>
                     <div id="time-slots" class="time-slots-container">
-                        <!-- Os horários serão inseridos aqui pelo JS -->
                         <p style="grid-column: 1 / -1; color: #777; font-size: 0.9em;">Por favor, selecione uma data
                             para ver os horários disponíveis.</p>
                     </div>
@@ -148,7 +90,6 @@
         </div>
     </div>
 
-    <!-- Script específico para esta página -->
     <script src="js/index.js" defer></script>
 </body>
 

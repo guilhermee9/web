@@ -31,12 +31,13 @@
 body {
     font-family: sans-serif;
     margin: 0;
-    padding: 15px;
+    padding: 0;
     background-color: #f4f4f4;
 }
 
 .container {
     max-width: 600px;
+    width: 90%;
     margin: auto;
     margin-top: 15px;
     background: white;
@@ -108,23 +109,31 @@ button:hover {
     margin: 5px 0;
 }
 
-/* --- Estilos Gerais --- */
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     margin: 0;
     background-color: #f4f4f8;
     transition: margin-left .5s;
-    /* Animação do conteúdo principal */
 }
 
-/* --- Cabeçalho --- */
-header {
-    background-color: #007bff;
-    color: white;
-    padding: 10px 15px;
+header.hero-header {
     display: flex;
-    align-items: center;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    justify-content: space-between;
+    align-items: flex-start;
+    background-color: transparent;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding-top: 40px;
+    padding-bottom: 60px;
+    width: 100%;
+    min-height: 150px;
+    background-image: url('img/header.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-bottom-left-radius: 50% 20px;
+    border-bottom-right-radius: 50% 20px;
+    position: relative;
+    z-index: 0;
 }
 
 header h2 {
@@ -139,14 +148,11 @@ header h2 {
     padding: 5px 15px 5px 0;
 }
 
-/* --- Sidebar (Menu Lateral) --- */
 .sidebar {
     height: 100%;
     width: 0;
-    /* Começa fechado */
     position: fixed;
     z-index: 2;
-    /* Fica acima de tudo */
     top: 0;
     left: 0;
     background-color: #343a40;
@@ -176,7 +182,6 @@ header h2 {
     margin-left: 50px;
 }
 
-/* --- Conteúdo Principal --- */
 #main-content {
     padding: 0;
     transition: margin-left .5s;
@@ -184,6 +189,7 @@ header h2 {
 
 .container {
     max-width: 800px;
+    width: 90%;
     margin: 20px auto;
     background: white;
     padding: 20px;
@@ -191,7 +197,6 @@ header h2 {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
-/* --- Formulários --- */
 form div {
     margin-bottom: 15px;
 }
@@ -217,11 +222,9 @@ textarea {
 .form-grid {
     display: grid;
     grid-template-columns: 1fr;
-    /* Padrão de 1 coluna para mobile */
     gap: 15px;
 }
 
-/* --- Botões --- */
 button {
     width: 100%;
     padding: 12px;
@@ -244,10 +247,8 @@ button:hover {
     font-size: 14px;
 }
 
-/* --- Tabelas Responsivas --- */
 .table-responsive {
     overflow-x: auto;
-    /* Permite rolar a tabela horizontalmente em telas pequenas */
     margin-top: 15px;
 }
 
@@ -267,7 +268,6 @@ th {
     background-color: #f2f2f2;
 }
 
-/* --- Seção de Total --- */
 .total {
     text-align: right;
     font-size: 1.2em;
@@ -275,20 +275,14 @@ th {
     margin-top: 20px;
 }
 
-/* --- Media Queries para Telas Maiores (Desktop) --- */
 @media screen and (min-width: 600px) {
     .form-grid {
         grid-template-columns: 1fr 1fr;
-        /* Duas colunas em telas maiores */
     }
 }
 
-/* Adicionar ao final do style.css */
-
-/* Estilo para o botão secundário de listar */
 .secondary-action {
     background-color: #6c757d;
-    /* Um cinza neutro */
     margin-top: 20px;
 }
 
@@ -296,15 +290,12 @@ th {
     background-color: #5a6268;
 }
 
-/* Wrapper da lista de clientes */
 #lista-clientes-wrapper {
     margin-top: 15px;
     padding: 15px;
     border: 1px solid #eee;
     border-radius: 8px;
-    /* Animação de expandir/recolher */
     max-height: 5000px;
-    /* Um valor alto para permitir o conteúdo */
     overflow: hidden;
     transition: max-height 0.7s ease-in-out;
 }
@@ -312,22 +303,17 @@ th {
 .lista-oculta {
     max-height: 0;
     padding-top: 0 !important;
-    /* !important garante a sobreposição */
     padding-bottom: 0 !important;
     margin-top: 0 !important;
     border-width: 0 !important;
     overflow: hidden;
-    /* Essencial para o efeito de recolher */
-    /* A animação de transição já está no elemento base, o que é o correto. */
 }
 
 
-/* Estilo do campo de busca */
 #campo-busca {
     margin-bottom: 15px;
 }
 
-/* Estilo para o filtro de alfabeto */
 #filtro-alfabeto {
     display: flex;
     flex-wrap: wrap;
@@ -348,16 +334,12 @@ th {
     background-color: #e2e6ea;
 }
 
-/* Estilo para a letra ativa no filtro */
 #filtro-alfabeto span.active {
     background-color: #007bff;
     color: white;
     border-color: #007bff;
 }
 
-/* Adicionar ao final do style.css */
-
-/* Estilos para as opções de ordenação */
 .sort-options {
     margin-bottom: 15px;
     display: flex;
@@ -385,8 +367,6 @@ th {
     border-color: #007bff;
 }
 
-/* Adicionar ao final do style.css */
-
 .inline-add-btn {
     width: auto;
     display: inline-block;
@@ -396,26 +376,19 @@ th {
     line-height: 24px;
     font-weight: bold;
     background-color: #28a745;
-    /* Verde */
     border-radius: 50%;
-    /* Deixa o botão redondo */
 }
 
 .inline-add-btn:hover {
     background-color: #218838;
 }
 
-/* Adicionar ao final do style.css */
-
-/* Wrapper para o autocomplete para posicionar a lista de sugestões */
 .autocomplete-wrapper {
     position: relative;
 }
 
-/* Lista de sugestões */
 .suggestions-list {
     display: none;
-    /* Começa oculta */
     position: absolute;
     border: 1px solid #ddd;
     border-top: none;
@@ -424,7 +397,6 @@ th {
     max-height: 200px;
     overflow-y: auto;
     z-index: 1000;
-    /* Garante que fique sobre outros elementos */
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     border-radius: 0 0 4px 4px;
 }
@@ -445,14 +417,10 @@ th {
 
 a.item-actions {
     display: inline-block;
-    /* Faz o link respeitar padding e margens corretamente */
     text-decoration: none;
-    /* Remove o sublinhado */
     color: white !important;
-    /* Força a cor do texto a ser branca */
     text-align: center;
     line-height: 1.5;
-    /* Alinha o texto verticalmente de forma mais consistente */
 }
 
 .orcamento-card {
@@ -465,7 +433,6 @@ a.item-actions {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    /* Espaçamento entre as seções do card */
 }
 
 .agendamento-card {
@@ -491,15 +458,12 @@ a.item-actions {
     padding: 3px 8px;
     border-radius: 12px;
     background-color: #ffc107;
-    /* Amarelo para 'Pendente' */
     color: #333;
 }
 
-/* Usaremos Grid para organizar os detalhes de forma limpa */
 .card-details {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    /* Duas colunas */
     gap: 10px;
     font-size: 0.9em;
     color: #555;
@@ -516,10 +480,8 @@ a.item-actions {
 
 .card-actions {
     text-align: right;
-    /* Alinha o botão "Ver" à direita */
 }
 
-/* Garantindo que o botão dentro do card se comporte bem */
 .card-actions .item-actions {
     width: auto;
     padding: 6px 18px;
@@ -545,14 +507,12 @@ a.item-actions {
     font-weight: 500;
     color: #333;
     flex-grow: 1;
-    /* Faz a descrição ocupar o espaço disponível */
 }
 
 .item-info .preco {
     font-weight: bold;
     color: #007bff;
     white-space: nowrap;
-    /* Impede que o preço quebre a linha */
 }
 
 .item-actions-row {
@@ -561,9 +521,7 @@ a.item-actions {
     border-top: 1px solid #f1f1f1;
     display: flex;
     justify-content: flex-end;
-    /* Alinha os botões à direita */
     gap: 10px;
-    /* Espaço entre os botões */
 }
 
 #atendimento-container {
@@ -638,7 +596,6 @@ a.item-actions {
     opacity: 0.7;
 }
 
-/* Estilos para as mensagens de sucesso/erro no index.html */
 #message-box {
     display: none;
     padding: 15px;
@@ -662,7 +619,6 @@ a.item-actions {
 
 .hidden-fields {
     display: none;
-    /* Começa oculto por padrão */
     padding-top: 10px;
     border-top: 1px solid #eee;
     margin-top: 10px;
@@ -671,26 +627,79 @@ a.item-actions {
 #login-btn {
     display: inline-block;
     padding: 6px 0px;
-    /* Padding vertical, horizontal 0 */
-    background-color: #f8f9fa;
-    color: #007bff;
-    border: 1px solid #007bff;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(5px);
     text-decoration: none;
     font-size: 14px;
     font-weight: bold;
     border-radius: 4px;
     transition: background-color 0.2s, color 0.2s;
     white-space: nowrap;
-    /* Garante que "Login" não quebre a linha */
-
     width: 75px;
-    /* Largura fixa para balancear com o espaçador */
     text-align: center;
     box-sizing: border-box;
-    /* Garante que o padding não quebre a largura */
 }
 
 #login-btn:hover {
-    background-color: #007bff;
+    background-color: white;
+    color: #007bff;
+}
+
+/* Novos estilos para busca e histórico */
+.search-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+.search-wrapper div {
+    flex-grow: 1;
+}
+
+#btn-buscar-cliente {
+    padding: 10px 20px;
+    background-color: #17a2b8;
     color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    height: 42px;
+    margin-bottom: 2px;
+}
+
+#btn-buscar-cliente:hover {
+    background-color: #138496;
+}
+
+#historico-container {
+    display: none;
+    margin: 20px 0;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+}
+
+#historico-container h4 {
+    margin-top: 0;
+    color: #495057;
+}
+
+.historico-item {
+    background: white;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-left: 4px solid #007bff;
+    border-radius: 2px;
+    font-size: 0.9em;
+}
+
+.historico-data {
+    font-weight: bold;
+    color: #6c757d;
+    font-size: 0.85em;
+    display: block;
+    margin-bottom: 4px;
 }
