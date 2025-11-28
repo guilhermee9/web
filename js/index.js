@@ -21,7 +21,11 @@ document.addEventListener('DOMContentLoaded', function () {
     let selectedTimeSlot = null;
     let clienteIdEncontrado = null; // Armazena o ID se o cliente for encontrado
 
+<<<<<<< HEAD
 
+=======
+    // --- MÁSCARA DE TELEFONE ---
+>>>>>>> 17411223dff1ffc4c8bf0dff18b2dde18e32ae5c
     const aplicarMascaraTelefone = (valor) => {
         if (!valor) return "";
         let v = valor.replace(/\D/g, "").substring(0, 11);
@@ -80,7 +84,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } catch (error) {
             console.error("Erro ao buscar cliente:", error);
+<<<<<<< HEAD
             alert('Erro ao buscar cliente: ' + error.message);
+=======
+            alert('Erro ao buscar cliente. Tente novamente.');
+>>>>>>> 17411223dff1ffc4c8bf0dff18b2dde18e32ae5c
         } finally {
             btnBuscar.disabled = false;
             btnBuscar.innerText = 'Buscar';

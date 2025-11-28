@@ -116,6 +116,7 @@ body {
     transition: margin-left .5s;
 }
 
+<<<<<<< HEAD
 .top-bar {
     background-color: #007bff;
     padding: 8px 0;
@@ -124,6 +125,26 @@ body {
     top: 0;
     z-index: 100;
     width: 100%;
+=======
+header.hero-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    background-color: transparent;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding-top: 40px;
+    padding-bottom: 60px;
+    width: 100%;
+    min-height: 150px;
+    background-image: url('img/header.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-bottom-left-radius: 50% 20px;
+    border-bottom-right-radius: 50% 20px;
+    position: relative;
+    z-index: 0;
+>>>>>>> 17411223dff1ffc4c8bf0dff18b2dde18e32ae5c
 }
 
 .top-bar-content {
@@ -640,22 +661,41 @@ a.item-actions {
 
 #login-btn {
     display: inline-block;
+<<<<<<< HEAD
     padding: 6px 15px;
     background-color: white;
     color: #007bff;
     border: 1px solid white;
+=======
+    padding: 6px 0px;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(5px);
+>>>>>>> 17411223dff1ffc4c8bf0dff18b2dde18e32ae5c
     text-decoration: none;
     font-size: 14px;
     font-weight: bold;
     border-radius: 4px;
     transition: background-color 0.2s, color 0.2s;
     white-space: nowrap;
+<<<<<<< HEAD
     text-align: center;
 }
 
 #login-btn:hover {
     background-color: #e2e6ea;
     color: #0056b3;
+=======
+    width: 75px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+#login-btn:hover {
+    background-color: white;
+    color: #007bff;
+>>>>>>> 17411223dff1ffc4c8bf0dff18b2dde18e32ae5c
 }
 
 /* Novos estilos para busca e histórico */
@@ -710,6 +750,7 @@ a.item-actions {
 .historico-data {
     font-weight: bold;
     color: #6c757d;
+<<<<<<< HEAD
 }
 
 .item-info .descricao {
@@ -905,6 +946,8 @@ a.item-actions {
 .historico-data {
     font-weight: bold;
     color: #6c757d;
+=======
+>>>>>>> 17411223dff1ffc4c8bf0dff18b2dde18e32ae5c
     font-size: 0.85em;
     display: block;
     margin-bottom: 4px;
