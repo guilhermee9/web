@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let selectedTimeSlot = null;
     let clienteIdEncontrado = null; // Armazena o ID se o cliente for encontrado
 
-    // --- MÁSCARA DE TELEFONE ---
+
     const aplicarMascaraTelefone = (valor) => {
         if (!valor) return "";
         let v = valor.replace(/\D/g, "").substring(0, 11);
