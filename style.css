@@ -1,252 +1,130 @@
-/* --- Estilos Gerais --- */
+/* --- Estilos Gerais e Container --- */
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     margin: 0;
     background-color: #f4f4f8;
     color: #333;
 }
 
-.hidden {
+.container {
+    max-width: 800px;
+    width: 95%;
+    margin: 20px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Sidebar (Menu Lateral) --- */
+.sidebar {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    z-index: 1001;
+    top: 0;
+    left: 0;
+    background-color: #CAE1FF; /* Azul claro */
+    overflow-x: hidden;
+    transition: 0.5s;
+    padding-top: 60px;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+}
+
+.sidebar a {
+    padding: 15px 25px;
+    text-decoration: none;
+    font-size: 18px;
+    color: #333;
+    display: block;
+    transition: 0.3s;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.sidebar a:hover {
+    background-color: rgba(255,255,255,0.5);
+    color: #007bff;
+}
+
+.sidebar .close-btn {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 36px;
+    border-bottom: none;
+    cursor: pointer;
+}
+
+/* --- Header e Topo --- */
+header {
+    display: flex;
+    align-items: center;
+    background-color: #007bff;
+    color: white;
+    padding: 15px 20px;
+    gap: 15px;
+}
+
+header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.menu-icon {
+    font-size: 24px;
+    cursor: pointer;
+}
+
+/* --- Conteúdo Principal --- */
+#main-content {
+    transition: margin-left .5s;
+}
+
+/* --- Formulários e Listas --- */
+.hidden, .lista-oculta {
     display: none !important;
 }
 
-/* --- Header --- */
-.hero-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-image: url('img/header.png');
-    background-size: cover;
-    background-position: center;
-    padding: 40px 20px 60px;
-    border-bottom-left-radius: 50% 20px;
-    border-bottom-right-radius: 50% 20px;
-    color: white;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-}
-
-.hero-header h2 {
-    margin: 0;
-    font-size: 1.5em;
-}
-
-#login-btn {
-    padding: 8px 16px;
-    background-color: rgba(255, 255, 255, 0.2);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    backdrop-filter: blur(5px);
-    text-decoration: none;
-    border-radius: 4px;
-    font-weight: bold;
-    transition: background-color 0.2s;
-}
-
-#login-btn:hover {
-    background-color: rgba(255, 255, 255, 0.4);
-}
-
-/* --- Container Principal --- */
-.container {
-    max-width: 600px;
-    width: 90%;
-    margin: -40px auto 20px;
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    position: relative;
-    z-index: 10;
-}
-
-/* --- Formulários e Inputs --- */
-.form-group {
-    margin-bottom: 20px;
-}
-
-label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: #555;
-}
-
-input,
-select,
-textarea {
+input, select, textarea {
     width: 100%;
     padding: 12px;
+    margin-top: 5px;
+    margin-bottom: 15px;
     border: 1px solid #ddd;
     border-radius: 6px;
     font-size: 16px;
     box-sizing: border-box;
-    transition: border-color 0.2s;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
-    border-color: #007bff;
-    outline: none;
-}
-
-/* --- Botões --- */
 button {
     cursor: pointer;
-    font-size: 16px;
     font-weight: bold;
     border: none;
     border-radius: 6px;
-    transition: background-color 0.2s;
+    padding: 12px;
+    font-size: 16px;
 }
 
-.btn-primary {
+.main-action {
     background-color: #007bff;
     color: white;
-    padding: 12px 20px;
-}
-
-.btn-primary:hover {
-    background-color: #0056b3;
-}
-
-.btn-success {
-    background-color: #28a745;
-    color: white;
-    padding: 15px;
-}
-
-.btn-success:hover {
-    background-color: #218838;
-}
-
-.full-width {
     width: 100%;
 }
 
-/* --- Input Group (Telefone + Botão) --- */
-.input-group {
-    display: flex;
-    gap: 10px;
-}
-
-.input-group input {
-    flex-grow: 1;
-}
-
-/* --- Seções do Passo 2 --- */
-.section-block {
-    margin-bottom: 30px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid #eee;
-}
-
-.section-block h3 {
-    margin-top: 0;
-    color: #007bff;
-    font-size: 1.2em;
-    margin-bottom: 15px;
-}
-
-/* --- Histórico Cards --- */
-.history-card {
-    background-color: #f8f9fa;
-    border: 1px solid #e9ecef;
-    border-radius: 8px;
-    padding: 15px;
-    margin-bottom: 10px;
-    border-left: 4px solid #6c757d;
-}
-
-.card-header {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 5px;
-}
-
-.card-type {
-    font-weight: bold;
-    color: #333;
-}
-
-.card-status {
-    font-size: 0.85em;
-    padding: 2px 8px;
-    border-radius: 12px;
+.secondary-action {
+    background-color: #6c757d;
     color: white;
+    width: 100%;
 }
 
-.status-done {
-    background-color: #28a745;
-}
-
-.status-pending {
-    background-color: #ffc107;
-    color: #333;
-}
-
-.card-date {
-    font-size: 0.9em;
-    color: #666;
-    margin-bottom: 5px;
-}
-
-.card-desc {
-    color: #444;
-}
-
-/* --- Time Slots --- */
-.time-slots-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: 10px;
-}
-
-.time-slot {
-    padding: 10px;
-    text-align: center;
-    border: 1px solid #007bff;
-    border-radius: 6px;
-    color: #007bff;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.time-slot:hover {
-    background-color: #f0f8ff;
-}
-
-.time-slot.selected {
-    background-color: #007bff;
-    color: white;
-}
-
-.time-slot.disabled {
-    background-color: #e9ecef;
-    color: #adb5bd;
-    border-color: #ced4da;
-    cursor: not-allowed;
-}
-
-/* --- Mensagens --- */
-.message-box {
-    margin-top: 20px;
-    padding: 15px;
-    border-radius: 6px;
-    text-align: center;
-    font-weight: bold;
-}
-
-.message-box.success {
-    background-color: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
-}
-
-.text-muted {
-    color: #777;
-}
-
-.error-text {
-    color: #dc3545;
+/* --- Responsividade Mobile --- */
+@media screen and (max-width: 600px) {
+    .container {
+        padding: 15px;
+        width: 90%;
+    }
+    
+    header h2 {
+        font-size: 1.1rem;
+    }
 }
