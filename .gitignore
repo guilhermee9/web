@@ -4,3 +4,4 @@ package-lock.json
 package.json
 .tmp.drivedownload/
 .tmp.driveupload/
+node_modules/

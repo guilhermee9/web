@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  sistema-web:
+    image: nginx:alpine
+    container_name: sistema_autonomos_web
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/usr/share/nginx/html
