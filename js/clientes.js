@@ -1,4 +1,4 @@
-// js/clientes.js (Com Máscara de Telefone e Padronização)
+// js/clientes.js (Com Máscara de Telefone, Padronização e Cards Otimizados)
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -46,15 +46,41 @@ document.addEventListener('DOMContentLoaded', function () {
 
         let html = '';
         if (clientesFiltrados.length === 0) {
-            html = '<p>Nenhum cliente encontrado.</p>';
+            html = '<p style="text-align:center; color:#64748b; padding:15px;">Nenhum cliente encontrado.</p>';
         } else {
             clientesFiltrados.forEach(cliente => {
                 html += `
-                    <div class="client-item" data-id="${cliente.id}">
-                        <span>${cliente.nome} - ${cliente.telefone || ''}</span>
-                        <div>
-                            <button onclick="editarCliente('${cliente.id}')" class="item-actions" style="background-color: #28a745;">Editar</button>
-                            <button onclick="excluirCliente('${cliente.id}')" class="item-actions" style="background-color: #dc3545;">Excluir</button>
+                    <div class="cliente-card" data-id="${cliente.id}">
+                        <div class="cliente-nome">${cliente.nome}</div>
+
+                        ${cliente.telefone ? `
+                            <div class="cliente-dado">
+                                <i class="fas fa-phone"></i>
+                                <span>${cliente.telefone}</span>
+                            </div>
+                        ` : ''}
+
+                        ${cliente.endereco ? `
+                            <div class="cliente-dado">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>${cliente.endereco}</span>
+                            </div>
+                        ` : ''}
+
+                        ${cliente.observacao ? `
+                            <div class="cliente-dado cliente-obs">
+                                <i class="fas fa-sticky-note"></i>
+                                <span>${cliente.observacao}</span>
+                            </div>
+                        ` : ''}
+
+                        <div class="cliente-acoes">
+                            <button onclick="editarCliente('${cliente.id}')" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-edit"></i> Editar
+                            </button>
+                            <button onclick="excluirCliente('${cliente.id}')" class="btn btn-danger btn-sm">
+                                <i class="fas fa-trash"></i> Excluir
+                            </button>
                         </div>
                     </div>
                 `;
@@ -107,10 +133,10 @@ document.addEventListener('DOMContentLoaded', function () {
         const cliente = todosClientes.find(c => c.id === id);
         if (cliente) {
             document.getElementById('idCliente').value = cliente.id;
-            document.getElementById('nome').value = cliente.nome;
-            document.getElementById('telefone').value = cliente.telefone;
-            document.getElementById('endereco').value = cliente.endereco;
-            document.getElementById('observacao').value = cliente.observacao;
+            document.getElementById('nome').value = cliente.nome || '';
+            document.getElementById('telefone').value = cliente.telefone || '';
+            document.getElementById('endereco').value = cliente.endereco || '';
+            document.getElementById('observacao').value = cliente.observacao || '';
             window.scrollTo(0, 0);
         }
     };

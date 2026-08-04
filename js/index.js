@@ -6,6 +6,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const step1 = document.getElementById('step-1');
     const step2 = document.getElementById('step-2');
 
+    // Cards principas de navegação de fluxo
+    const cardSolicitacao = document.getElementById('card-solicitacao');
+    const cardConfirmacao = document.getElementById('card-confirmacao');
+
     // Inputs Passo 1
     const inputTelefone = document.getElementById('cliente-telefone');
     const btnVerificar = document.getElementById('btn-verificar-telefone');
@@ -21,6 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const timeSlotsContainer = document.getElementById('time-slots');
     const btnSubmit = document.getElementById('btn-submit');
     const messageBox = document.getElementById('message-box');
+    const btnNovoAgendamento = document.getElementById('btn-novo-agendamento');
 
     // --- Estado ---
     let clienteIdAtual = null;
@@ -43,11 +48,16 @@ document.addEventListener('DOMContentLoaded', function () {
         // Botão Verificar Telefone
         btnVerificar.addEventListener('click', handlePhoneVerification);
 
-        // Data Minima e Listener de Data
+        // Data Mínima e Listener de Data
         setupDateInput();
 
         // Submit do Formulário
         form.addEventListener('submit', handleSubmit);
+
+        // Botão para reiniciar formulário a partir da tela de confirmação
+        if (btnNovoAgendamento) {
+            btnNovoAgendamento.addEventListener('click', resetarFluxo);
+        }
     }
 
     // --- Lógica Passo 1: Verificação de Telefone ---
@@ -119,7 +129,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 historico.push({
                     tipo: 'Atendimento',
                     data: dados.dataConclusao ? dados.dataConclusao.toDate() : null,
-                    descricao: dados.problema || 'Sem descrição',
+                    descricao: dados.solucao || dados.observacoes || 'Sem descrição',
                     status: 'Concluído'
                 });
             });
@@ -133,7 +143,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 historico.push({
                     tipo: 'Agendamento',
                     data: dados.dataHora ? dados.dataHora.toDate() : null,
-                    descricao: dados.categoria ? `[${dados.categoria}] ${dados.problema}` : dados.problema,
+                    descricao: dados.categoria ? `[${dados.categoria}] ${dados.problema || dados.motivo}` : dados.problema,
                     status: dados.status || 'Pendente'
                 });
             });
@@ -240,7 +250,7 @@ document.addEventListener('DOMContentLoaded', function () {
         e.preventDefault();
 
         if (!selectedTimeSlot) {
-            alert("Por favor, selecione um horário.");
+            alert("Por favor, selecione um horário disponível!");
             return;
         }
 
@@ -265,7 +275,7 @@ document.addEventListener('DOMContentLoaded', function () {
             appointmentDate.setHours(selectedTimeSlot.startHour);
 
             const payload = {
-                clienteId: clienteIdAtual, // Agora sempre temos um ID
+                clienteId: clienteIdAtual,
                 clienteNome: inputNome.value,
                 clienteTelefone: inputTelefone.value,
                 clienteEndereco: inputEndereco.value,
@@ -279,26 +289,37 @@ document.addEventListener('DOMContentLoaded', function () {
 
             await db.collection('agendamentos').add(payload);
 
-            // Sucesso
+            // Montar tela de confirmação amigável e intuitiva
+            const dataFormatada = dateStr.split('-').reverse().join('/');
+            document.getElementById('resumo-data-hora').textContent = `${dataFormatada} às ${selectedTimeSlot.label}`;
+            document.getElementById('resumo-servico').textContent = `[${selectCategoria.value}] ${inputMotivo.value}`;
+
+            // Exibir Card de Confirmação
+            cardSolicitacao.classList.add('hidden');
+            cardConfirmacao.classList.remove('hidden');
+
+            // Resetar formulários e estados
             form.reset();
-            step2.classList.add('hidden');
-            step1.classList.remove('hidden');
-
-            showMessage('success', `Agendamento solicitado para ${dateStr.split('-').reverse().join('/')} às ${selectedTimeSlot.label}.`);
-
             clienteIdAtual = null;
             selectedTimeSlot = null;
-            timeSlotsContainer.innerHTML = '<p class="text-muted">Selecione uma data.</p>';
+            timeSlotsContainer.innerHTML = '<p class="text-muted">Selecione uma data acima para ver os horários.</p>';
 
         } catch (error) {
-            console.error("Erro ao salvar:", error);
-            alert("Erro ao salvar agendamento.");
+            console.error("Erro ao salvar agendamento:", error);
+            alert("Erro ao salvar agendamento. Tente novamente.");
         } finally {
             setLoading(false, btnSubmit, 'Solicitar Agendamento');
         }
     }
 
     // --- Utilitários ---
+    function resetarFluxo() {
+        cardConfirmacao.classList.add('hidden');
+        cardSolicitacao.classList.remove('hidden');
+        step2.classList.add('hidden');
+        step1.classList.remove('hidden');
+    }
+
     function aplicarMascaraTelefone(v) {
         v = v.replace(/\D/g, "").substring(0, 11);
         if (v.length > 10) return v.replace(/^(\d\d)(\d{5})(\d{4}).*/, "($1) $2-$3");
@@ -310,14 +331,5 @@ document.addEventListener('DOMContentLoaded', function () {
     function setLoading(isLoading, btnElement, text) {
         btnElement.disabled = isLoading;
         btnElement.innerText = text;
-    }
-
-    function showMessage(type, text) {
-        messageBox.className = `message-box ${type}`;
-        messageBox.innerText = text;
-        messageBox.classList.remove('hidden');
-        setTimeout(() => {
-            messageBox.classList.add('hidden');
-        }, 5000);
     }
 });

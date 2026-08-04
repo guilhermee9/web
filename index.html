@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Solicitar Agendamento</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore-compat.js"></script>
@@ -21,82 +22,108 @@
         </header>
 
         <div class="container">
-            <p style="text-align: center; color: #555;">Preencha seus dados para solicitar um atendimento.</p>
+            <!-- PAINEL DE SOLICITAÇÃO (PASSO 1 E PASSO 2) -->
+            <div id="card-solicitacao">
+                <p style="text-align: center; color: #555; margin-bottom: 15px;">Preencha seus dados para solicitar um atendimento.</p>
 
-            <form id="agendamento-form">
-                <!-- PASSO 1: Identificação -->
-                <div id="step-1" class="step-section">
-                    <div class="form-group">
-                        <label for="cliente-telefone">Informe seu Telefone (WhatsApp):</label>
-                        <div class="input-group">
-                            <input type="tel" id="cliente-telefone" placeholder="(xx) 9xxxx-xxxx" required>
-                            <button type="button" id="btn-verificar-telefone" class="btn-primary">Continuar</button>
-                        </div>
-                        <small style="color: #777;">Usaremos seu telefone para identificar seu cadastro.</small>
-                    </div>
-                </div>
-
-                <!-- PASSO 2: Detalhes e Agendamento (Inicialmente Oculto) -->
-                <div id="step-2" class="step-section hidden">
-
-                    <!-- Dados do Cliente -->
-                    <div class="section-block">
-                        <h3>Seus Dados</h3>
+                <form id="agendamento-form">
+                    <!-- PASSO 1: Identificação -->
+                    <div id="step-1" class="step-section">
                         <div class="form-group">
-                            <label for="cliente-nome">Nome Completo:</label>
-                            <input type="text" id="cliente-nome" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="cliente-endereco">Endereço (Rua, N°, Bairro):</label>
-                            <input type="text" id="cliente-endereco" required>
+                            <label for="cliente-telefone">Informe seu Telefone (WhatsApp):</label>
+                            <div class="input-group">
+                                <input type="tel" id="cliente-telefone" placeholder="(xx) 9xxxx-xxxx" required>
+                                <button type="button" id="btn-verificar-telefone" class="btn-primary">Continuar</button>
+                            </div>
+                            <small style="color: #777;">Usaremos seu telefone para identificar seu cadastro.</small>
                         </div>
                     </div>
 
-                    <!-- Histórico (Se houver) -->
-                    <div id="historico-wrapper" class="section-block hidden">
-                        <h3>Histórico Recente</h3>
-                        <div id="historico-lista" class="historico-list"></div>
-                    </div>
+                    <!-- PASSO 2: Detalhes e Agendamento (Inicialmente Oculto) -->
+                    <div id="step-2" class="step-section hidden">
 
-                    <!-- Detalhes do Serviço -->
-                    <div class="section-block">
-                        <h3>O que você precisa?</h3>
-                        <div class="form-group">
-                            <label for="categoria-servico">Categoria:</label>
-                            <select id="categoria-servico" required>
-                                <option value="">Selecione...</option>
-                                <option value="Câmera">Câmera</option>
-                                <option value="Alarme">Alarme</option>
-                                <option value="Cerca Elétrica">Cerca Elétrica</option>
-                                <option value="Interfone">Interfone</option>
-                                <option value="Outros">Outros</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="motivo">Descrição do Problema:</label>
-                            <textarea id="motivo" rows="3" placeholder="Ex: Câmera da frente não está gravando..."
-                                required></textarea>
-                        </div>
-                    </div>
-
-                    <!-- Agendamento -->
-                    <div class="section-block">
-                        <h3>Melhor Horário</h3>
-                        <div class="form-group">
-                            <label for="data-agendamento">Data:</label>
-                            <input type="date" id="data-agendamento" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Horários Disponíveis:</label>
-                            <div id="time-slots" class="time-slots-container">
-                                <p class="text-muted">Selecione uma data para ver os horários.</p>
+                        <!-- Dados do Cliente -->
+                        <div class="section-block">
+                            <h3>Seus Dados</h3>
+                            <div class="form-group">
+                                <label for="cliente-nome">Nome Completo:</label>
+                                <input type="text" id="cliente-nome" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cliente-endereco">Endereço (Rua, N°, Bairro):</label>
+                                <input type="text" id="cliente-endereco" required>
                             </div>
                         </div>
+
+                        <!-- Histórico (Se houver) -->
+                        <div id="historico-wrapper" class="section-block hidden">
+                            <h3>Histórico Recente</h3>
+                            <div id="historico-lista" class="historico-list"></div>
+                        </div>
+
+                        <!-- Detalhes do Serviço -->
+                        <div class="section-block">
+                            <h3>O que você precisa?</h3>
+                            <div class="form-group">
+                                <label for="categoria-servico">Categoria:</label>
+                                <select id="categoria-servico" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="Câmera">Câmera</option>
+                                    <option value="Alarme">Alarme</option>
+                                    <option value="Cerca Elétrica">Cerca Elétrica</option>
+                                    <option value="Interfone">Interfone</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="motivo">Descrição do Problema:</label>
+                                <textarea id="motivo" rows="3" placeholder="Ex: Câmera da frente não está gravando..." required></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Agendamento -->
+                        <div class="section-block">
+                            <h3>Melhor Horário</h3>
+                            <div class="form-group">
+                                <label for="data-agendamento">Data:</label>
+                                <input type="date" id="data-agendamento" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Horários Disponíveis (Clique para selecionar):</label>
+                                <div id="time-slots" class="time-slots-container">
+                                    <p class="text-muted">Selecione uma data acima para ver os horários.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btn-submit" class="btn-success full-width">Solicitar Agendamento</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TELA DE CONFIRMAÇÃO E SUCESSO (Inicialmente Oculta) -->
+            <div id="card-confirmacao" class="hidden">
+                <div class="confirmacao-box">
+                    <div class="confirmacao-icone">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h2>Agendamento Solicitado!</h2>
+                    <p class="confirmacao-texto">Sua solicitação foi enviada com sucesso e está aguardando confirmação do técnico.</p>
+
+                    <div class="resumo-agendamento">
+                        <div class="resumo-item">
+                            <i class="far fa-calendar-alt"></i>
+                            <span id="resumo-data-hora">--/--/---- às --:--</span>
+                        </div>
+                        <div class="resumo-item">
+                            <i class="fas fa-tools"></i>
+                            <span id="resumo-servico">--</span>
+                        </div>
                     </div>
 
-                    <button type="submit" id="btn-submit" class="btn-success full-width">Solicitar Agendamento</button>
+                    <button type="button" id="btn-novo-agendamento" class="btn-primary full-width">Realizar Novo Agendamento</button>
                 </div>
-            </form>
+            </div>
 
             <div id="message-box" class="hidden"></div>
         </div>
