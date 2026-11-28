@@ -1,4 +1,4 @@
-// js/clientes.js (Com Máscara de Telefone, Padronização e Cards Otimizados)
+// js/clientes.js (Com Máscara de Telefone, Padronização, Cards Otimizados e Olhinho do Cofre)
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -13,9 +13,21 @@ document.addEventListener('DOMContentLoaded', function () {
     const campoBusca = document.getElementById('campo-busca');
     const filtroAlfabetoContainer = document.getElementById('filtro-alfabeto');
     const inputTelefone = document.getElementById('telefone');
+    const btnToggleCofre = document.getElementById('btn-toggle-cofre');
+    const textareaCofre = document.getElementById('observacao');
 
     let todosClientes = [];
     let filtroLetraAtiva = '';
+
+    // --- OLHINHO DO COFRE DE DADOS TÉCNICOS ---
+    if (btnToggleCofre && textareaCofre) {
+        btnToggleCofre.addEventListener('click', () => {
+            const estaOculto = textareaCofre.classList.toggle('cofre-oculto');
+            btnToggleCofre.innerHTML = estaOculto
+                ? '<i class="fas fa-eye-slash"></i> Mostrar'
+                : '<i class="fas fa-eye"></i> Ocultar';
+        });
+    }
 
     // --- MÁSCARA DE TELEFONE ---
     const aplicarMascaraTelefone = (valor) => {
@@ -120,6 +132,10 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             clienteForm.reset();
             document.getElementById('idCliente').value = '';
+            if (textareaCofre && btnToggleCofre) {
+                textareaCofre.classList.add('cofre-oculto');
+                btnToggleCofre.innerHTML = '<i class="fas fa-eye-slash"></i> Mostrar';
+            }
             formWrapper.classList.add('lista-oculta');
             await carregarClientes();
         } catch (error) {
@@ -137,6 +153,10 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('telefone').value = cliente.telefone || '';
             document.getElementById('endereco').value = cliente.endereco || '';
             document.getElementById('observacao').value = cliente.observacao || '';
+            if (textareaCofre && btnToggleCofre) {
+                textareaCofre.classList.add('cofre-oculto');
+                btnToggleCofre.innerHTML = '<i class="fas fa-eye-slash"></i> Mostrar';
+            }
             window.scrollTo(0, 0);
         }
     };

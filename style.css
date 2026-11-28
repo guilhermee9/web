@@ -338,3 +338,37 @@ button, .btn {
         font-size: 1.1rem;
     }
 }
+
+/* --- Efeito de Ocultar (Olhinho) no Cofre de Dados Técnicos --- */
+textarea.cofre-oculto {
+    -webkit-text-security: disc;
+    text-security: disc;
+}
+
+.btn-olho {
+    background: none;
+    border: none;
+    color: #007bff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: auto;
+}
+
+.btn-olho:hover {
+    text-decoration: underline;
+}
+
+/* Evita zoom automático chato ao focar em campos no iPhone */
+input, select, textarea {
+    font-size: 16px !important;
+}
+
+/* Evita zoom acidental de duplo toque rápido em botões */
+html, body, button, a {
+    touch-action: manipulation;
+}
