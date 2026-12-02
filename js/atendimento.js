@@ -1,4 +1,4 @@
-// js/atendimento.js (Versão HUB + Edição + Validação Avançada + Máscara)
+// js/atendimento.js (Versão HUB + Edição + Validação Avançada + Máscara + Referência Dinâmica por clienteId)
 
 document.addEventListener('DOMContentLoaded', function () {
     const db = firebase.firestore();
@@ -38,6 +38,15 @@ document.addEventListener('DOMContentLoaded', function () {
     let agendamentoOriginal = null;
     let editAtendimentoId = null;
 
+    // --- HELPER: BUSCA NOME ATUALIZADO PELO CLIENTE ID ---
+    const obterNomeCliente = (clienteId, fallbackNome) => {
+        if (clienteId) {
+            const cliente = todosClientes.find(c => c.id === clienteId);
+            if (cliente && cliente.nome) return cliente.nome;
+        }
+        return fallbackNome || 'Cliente não encontrado';
+    };
+
     // --- FUNÇÃO DE MÁSCARA (REUTILIZADA PARA O ADMIN) ---
     const aplicarMascaraTelefone = (valor) => {
         let v = valor.replace(/\D/g, "").substring(0, 11);
@@ -48,15 +57,13 @@ document.addEventListener('DOMContentLoaded', function () {
         return v;
     };
 
-    // Aplica máscara no campo de telefone do novo cliente
     if (clienteTelefoneInput) {
         clienteTelefoneInput.addEventListener('input', (e) => {
             e.target.value = aplicarMascaraTelefone(e.target.value);
         });
     }
 
-    // --- FUNÇÕES DE INICIALIZAÇÃO E LÓGICA (Mantidas do anterior) ---
-
+    // --- FUNÇÕES DE INICIALIZAÇÃO E LÓGICA ---
     const getUrlParams = () => {
         const params = new URLSearchParams(window.location.search);
         return {
@@ -89,21 +96,40 @@ document.addEventListener('DOMContentLoaded', function () {
 
             agendamentoOriginal = { id: doc.id, ...doc.data() };
 
-            document.getElementById('cliente-nome-ref').innerText = agendamentoOriginal.clienteNome;
-            document.getElementById('cliente-telefone-ref').innerText = agendamentoOriginal.clienteTelefone || 'N/A';
-            document.getElementById('cliente-endereco-ref').innerText = agendamentoOriginal.clienteEndereco || 'N/A';
+            // Tenta buscar os dados mais atuais do cliente pelo clienteId
+            let nomeAtual = agendamentoOriginal.clienteNome || '';
+            let telefoneAtual = agendamentoOriginal.clienteTelefone || '';
+            let enderecoAtual = agendamentoOriginal.clienteEndereco || '';
+
+            if (agendamentoOriginal.clienteId) {
+                const clienteDoc = await db.collection('clientes').doc(agendamentoOriginal.clienteId).get();
+                if (clienteDoc.exists) {
+                    const dadosCliente = clienteDoc.data();
+                    nomeAtual = dadosCliente.nome || nomeAtual;
+                    telefoneAtual = dadosCliente.telefone || telefoneAtual;
+                    enderecoAtual = dadosCliente.endereco || enderecoAtual;
+                }
+                selectedClienteIdInput.value = agendamentoOriginal.clienteId;
+                newClientFields.style.display = 'none';
+            } else {
+                selectedClienteIdInput.value = '';
+                newClientFields.style.display = 'block';
+            }
+
+            document.getElementById('cliente-nome-ref').innerText = nomeAtual;
+            document.getElementById('cliente-telefone-ref').innerText = telefoneAtual || 'N/A';
+            document.getElementById('cliente-endereco-ref').innerText = enderecoAtual || 'N/A';
             document.getElementById('problema-reportado').innerText = agendamentoOriginal.problema;
             document.getElementById('agendamentoId').value = agendamentoOriginal.id;
 
-            // Preenche os campos editáveis com os dados vindos do agendamento
-            clienteSearchInput.value = agendamentoOriginal.clienteNome;
-            clienteTelefoneInput.value = agendamentoOriginal.clienteTelefone || '';
-            clienteEnderecoInput.value = agendamentoOriginal.clienteEndereco || '';
+            // Preenche os campos editáveis com os dados atualizados
+            clienteSearchInput.value = nomeAtual;
+            clienteTelefoneInput.value = telefoneAtual;
+            clienteEnderecoInput.value = enderecoAtual;
 
             infoAgendamentoCard.style.display = 'block';
             problemaDiretoWrapper.style.display = 'none';
             clienteSearchWrapper.style.display = 'block';
-            newClientFields.style.display = 'block';
 
             formWrapper.classList.remove('lista-oculta');
 
@@ -131,7 +157,7 @@ document.addEventListener('DOMContentLoaded', function () {
             infoAgendamentoCard.style.display = 'none';
 
             document.getElementById('atendimentoId').value = id;
-            document.getElementById('selected-cliente-id').value = atendimento.clienteId;
+            document.getElementById('selected-cliente-id').value = atendimento.clienteId || '';
             document.getElementById('agendamentoId').value = atendimento.agendamentoId || '';
             document.getElementById('solucao').value = atendimento.solucao || '';
             document.getElementById('observacoes').value = atendimento.observacoes || '';
@@ -155,41 +181,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const carregarClientesAutocomplete = () => {
         db.collection('clientes').orderBy('nome').onSnapshot(snapshot => {
             todosClientes = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            // Re-renderiza o histórico sempre que os clientes carregam ou sofrem edição
+            renderizarHistorico();
         }, error => console.error("Erro ao carregar clientes: ", error));
     };
-
-    clienteSearchInput.addEventListener('input', () => {
-        const query = clienteSearchInput.value.toLowerCase();
-        selectedClienteIdInput.value = '';
-        newClientFields.style.display = 'block';
-
-        if (query.length < 2) {
-            clienteSuggestionsDiv.style.display = 'none';
-            return;
-        }
-        const sugestoes = todosClientes.filter(c => c.nome.toLowerCase().includes(query)).slice(0, 5);
-        if (sugestoes.length > 0) {
-            clienteSuggestionsDiv.innerHTML = sugestoes.map(c => `<div class="suggestion-item" data-id="${c.id}" data-nome="${c.nome}">${c.nome}</div>`).join('');
-            clienteSuggestionsDiv.style.display = 'block';
-        } else {
-            clienteSuggestionsDiv.style.display = 'none';
-        }
-    });
-
-    clienteSuggestionsDiv.addEventListener('click', (event) => {
-        if (event.target.classList.contains('suggestion-item')) {
-            clienteSearchInput.value = event.target.dataset.nome;
-            selectedClienteIdInput.value = event.target.dataset.id;
-            clienteSuggestionsDiv.style.display = 'none';
-            newClientFields.style.display = 'none';
-        }
-    });
-
-    document.addEventListener('click', (event) => {
-        if (!event.target.closest('.autocomplete-wrapper')) {
-            clienteSuggestionsDiv.style.display = 'none';
-        }
-    });
 
     const carregarCatalogo = async () => {
         try {
@@ -208,12 +203,14 @@ document.addEventListener('DOMContentLoaded', function () {
             selectCatalogo.innerHTML = '<option value="">Erro ao carregar</option>';
         }
     };
+
     const atualizarTotal = () => {
         const totalItens = itensDoAtendimento.reduce((sum, item) => sum + (item.qtd * item.valorUnitario), 0);
         const valorMaoDeObra = parseFloat(valorMoInput.value) || 0;
         const totalGeral = totalItens + valorMaoDeObra;
         valorTotalSpan.innerText = totalGeral.toFixed(2);
     };
+
     const renderizarTabelaItens = () => {
         itensAtendimentoBody.innerHTML = '';
         itensDoAtendimento.forEach((item, index) => {
@@ -231,6 +228,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         atualizarTotal();
     };
+
     const adicionarItem = () => {
         const itemId = selectCatalogo.value;
         const quantidade = parseFloat(document.getElementById('quantidade').value);
@@ -248,44 +246,42 @@ document.addEventListener('DOMContentLoaded', function () {
         itensDoAtendimento.push(item);
         renderizarTabelaItens();
     };
+
     window.removerItem = (index) => {
         itensDoAtendimento.splice(index, 1);
         renderizarTabelaItens();
     };
 
-    // --- LÓGICA DE SALVAR ATUALIZADA ---
+    // --- LÓGICA DE SALVAR ATUALIZADA (SEM DUPLICAR clienteNome) ---
     const salvarAtendimento = async (event) => {
         event.preventDefault();
 
         let clienteId = selectedClienteIdInput.value;
-        let clienteNome = clienteSearchInput.value;
+        const nomeDigitado = clienteSearchInput.value.trim();
         let problema;
 
         const idParaEditar = document.getElementById('atendimentoId').value;
 
         if (idParaEditar) {
             clienteId = document.getElementById('selected-cliente-id').value;
-            const cliente = todosClientes.find(c => c.id === clienteId);
-            clienteNome = cliente ? cliente.nome : 'Cliente Desconhecido';
         } else if (agendamentoOriginal) {
             problema = agendamentoOriginal.problema;
         } else {
             problema = document.getElementById('problema').value;
         }
 
-        // LÓGICA DE NOVO CLIENTE (Com Validação de Telefone e Máscara ao Salvar)
+        // LÓGICA DE NOVO CLIENTE (Só cria se não tiver clienteId vinculado)
         if (!clienteId && !idParaEditar) {
-            if (!clienteNome) { alert('O nome do cliente é obrigatório.'); return; }
+            if (!nomeDigitado) { alert('O nome do cliente é obrigatório.'); return; }
 
             const tel = clienteTelefoneInput.value.replace(/\D/g, "");
             if (tel.length < 10) { alert('Por favor, insira um telefone válido para o novo cliente.'); return; }
 
             try {
-                // Força a máscara antes de salvar no banco
                 const telefoneFormatado = aplicarMascaraTelefone(clienteTelefoneInput.value);
 
                 const novoCliente = {
-                    nome: clienteNome,
+                    nome: nomeDigitado,
                     telefone: telefoneFormatado,
                     endereco: clienteEnderecoInput.value,
                     observacao: 'Cliente cadastrado via atendimento.'
@@ -299,9 +295,9 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
+        // Salva apenas o clienteId como referência (fonte única da verdade)
         const atendimentoData = {
             clienteId,
-            clienteNome,
             ...(problema !== undefined && { problema }),
             solucao: document.getElementById('solucao').value,
             observacoes: document.getElementById('observacoes').value,
@@ -323,8 +319,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (agendamentoOriginal) {
                     await db.collection('agendamentos').doc(agendamentoOriginal.id).update({
                         status: atendimentoData.status,
-                        clienteId: clienteId,
-                        clienteNome: clienteNome
+                        clienteId: clienteId
                     });
                 }
                 alert('Atendimento salvo com sucesso!');
@@ -349,25 +344,112 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     };
 
-    // --- RESTO DAS FUNÇÕES ---
-    const carregarHistoricoAtendimentos = () => { /* ...mantido... */
-        db.collection('atendimentos').orderBy('dataConclusao', 'desc').onSnapshot(snapshot => { todosAtendimentos = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })); renderizarHistorico(); }, error => console.error("Erro ao carregar histórico: ", error));
-    };
-    const renderizarHistorico = () => { /* ...mantido... */
-        const termoBusca = (historySearchInput.value || '').toLowerCase(); const filtrados = todosAtendimentos.filter(at => (at.clienteNome || '').toLowerCase().includes(termoBusca) || (at.status || '').toLowerCase().includes(termoBusca)); const historyListContainer = document.getElementById('history-list-container'); let html = ''; if (filtrados.length === 0) { html = '<p style="text-align: center; color: #777;">Nenhum atendimento encontrado.</p>'; } else { filtrados.forEach(at => { const data = at.dataConclusao ? at.dataConclusao.toDate().toLocaleDateString('pt-BR') : 'N/A'; const solucao = (at.solucao || '').substring(0, 50); const valorTotal = (at.valorTotal || 0).toFixed(2); html += `<div class="orcamento-card"><div class="card-header"><h3 class="card-title">${at.clienteNome}</h3></div><div class="card-details"><div><strong>Data:</strong><span>${data}</span></div><div><strong>Status:</strong><span class="card-status">${at.status}</span></div><div style="grid-column: 1 / -1;"><strong>Solução:</strong><span>${solucao}...</span></div><div><strong>Total:</strong><span>R$ ${valorTotal}</span></div></div><div class="card-actions"><a href="visualizar_atendimento.html?id=${at.id}" target="_blank" class="item-actions" style="background-color: #17a2b8; text-decoration: none;">Ver / PDF</a></div></div>`; }); } historyListContainer.innerHTML = html;
+    // --- HISTÓRICO DE ATENDIMENTOS (PUXANDO NOME DINÂMICO POR clienteId) ---
+    const carregarHistoricoAtendimentos = () => {
+        db.collection('atendimentos').orderBy('dataConclusao', 'desc').onSnapshot(snapshot => {
+            todosAtendimentos = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            renderizarHistorico();
+        }, error => console.error("Erro ao carregar histórico: ", error));
     };
 
+    const renderizarHistorico = () => {
+        if (!historyListContainer) return;
+
+        const termoBusca = (historySearchInput?.value || '').toLowerCase();
+        const filtrados = todosAtendimentos.filter(at => {
+            const nomeAtual = obterNomeCliente(at.clienteId, at.clienteNome).toLowerCase();
+            return nomeAtual.includes(termoBusca) || (at.status || '').toLowerCase().includes(termoBusca);
+        });
+
+        let html = '';
+        if (filtrados.length === 0) {
+            html = '<p style="text-align: center; color: #777;">Nenhum atendimento encontrado.</p>';
+        } else {
+            filtrados.forEach(at => {
+                const nomeAtual = obterNomeCliente(at.clienteId, at.clienteNome);
+                const data = at.dataConclusao ? at.dataConclusao.toDate().toLocaleDateString('pt-BR') : 'N/A';
+                const solucao = (at.solucao || '').substring(0, 50);
+                const valorTotal = (at.valorTotal || 0).toFixed(2);
+
+                html += `
+                    <div class="orcamento-card">
+                        <div class="card-header">
+                            <h3 class="card-title">${nomeAtual}</h3>
+                        </div>
+                        <div class="card-details">
+                            <div><strong>Data:</strong><span>${data}</span></div>
+                            <div><strong>Status:</strong><span class="card-status">${at.status}</span></div>
+                            <div style="grid-column: 1 / -1;"><strong>Solução:</strong><span>${solucao}...</span></div>
+                            <div><strong>Total:</strong><span>R$ ${valorTotal}</span></div>
+                        </div>
+                        <div class="card-actions">
+                            <a href="visualizar_atendimento.html?id=${at.id}" target="_blank" class="item-actions" style="background-color: #17a2b8; text-decoration: none;">Ver / PDF</a>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        historyListContainer.innerHTML = html;
+    };
+
+    // --- EVENT LISTENERS (SEM DUPLICIDADE) ---
     if (atendimentoForm) atendimentoForm.addEventListener('submit', salvarAtendimento);
     if (addItemBtn) addItemBtn.addEventListener('click', adicionarItem);
     if (horasMoInput) horasMoInput.addEventListener('input', atualizarTotal);
     if (valorMoInput) valorMoInput.addEventListener('input', atualizarTotal);
     if (historySearchInput) historySearchInput.addEventListener('input', renderizarHistorico);
-    if (toggleFormBtn) toggleFormBtn.addEventListener('click', () => { formWrapper.classList.toggle('lista-oculta'); prepararFormularioParaAtendimentoDireto(); });
-    if (toggleHistoryBtn) toggleHistoryBtn.addEventListener('click', () => historyWrapper.classList.toggle('lista-oculta'));
-    if (clienteSearchInput) { clienteSearchInput.addEventListener('input', () => { const query = clienteSearchInput.value.toLowerCase(); selectedClienteIdInput.value = ''; newClientFields.style.display = 'block'; if (query.length < 2) { clienteSuggestionsDiv.style.display = 'none'; return; } const sugestoes = todosClientes.filter(c => c.nome.toLowerCase().includes(query)).slice(0, 5); if (sugestoes.length > 0) { clienteSuggestionsDiv.innerHTML = sugestoes.map(c => `<div class="suggestion-item" data-id="${c.id}" data-nome="${c.nome}">${c.nome}</div>`).join(''); clienteSuggestionsDiv.style.display = 'block'; } else { clienteSuggestionsDiv.style.display = 'none'; } }); }
-    if (clienteSuggestionsDiv) { clienteSuggestionsDiv.addEventListener('click', (event) => { if (event.target.classList.contains('suggestion-item')) { clienteSearchInput.value = event.target.dataset.nome; selectedClienteIdInput.value = event.target.dataset.id; clienteSuggestionsDiv.style.display = 'none'; newClientFields.style.display = 'none'; } }); }
-    document.addEventListener('click', (event) => { if (!event.target.closest('.autocomplete-wrapper')) { if (clienteSuggestionsDiv) clienteSuggestionsDiv.style.display = 'none'; } });
-    if (addNewClientBtn) addNewClientBtn.addEventListener('click', () => window.open('clientes.html', '_blank'));
+
+    if (toggleFormBtn) {
+        toggleFormBtn.addEventListener('click', () => {
+            formWrapper.classList.toggle('lista-oculta');
+            prepararFormularioParaAtendimentoDireto();
+        });
+    }
+
+    if (toggleHistoryBtn) {
+        toggleHistoryBtn.addEventListener('click', () => historyWrapper.classList.toggle('lista-oculta'));
+    }
+
+    if (clienteSearchInput) {
+        clienteSearchInput.addEventListener('input', () => {
+            const query = clienteSearchInput.value.toLowerCase();
+            selectedClienteIdInput.value = '';
+            newClientFields.style.display = 'block';
+
+            if (query.length < 2) {
+                clienteSuggestionsDiv.style.display = 'none';
+                return;
+            }
+            const sugestoes = todosClientes.filter(c => c.nome.toLowerCase().includes(query)).slice(0, 5);
+            if (sugestoes.length > 0) {
+                clienteSuggestionsDiv.innerHTML = sugestoes.map(c => `<div class="suggestion-item" data-id="${c.id}" data-nome="${c.nome}">${c.nome}</div>`).join('');
+                clienteSuggestionsDiv.style.display = 'block';
+            } else {
+                clienteSuggestionsDiv.style.display = 'none';
+            }
+        });
+    }
+
+    if (clienteSuggestionsDiv) {
+        clienteSuggestionsDiv.addEventListener('click', (event) => {
+            if (event.target.classList.contains('suggestion-item')) {
+                clienteSearchInput.value = event.target.dataset.nome;
+                selectedClienteIdInput.value = event.target.dataset.id;
+                clienteSuggestionsDiv.style.display = 'none';
+                newClientFields.style.display = 'none';
+            }
+        });
+    }
+
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('.autocomplete-wrapper')) {
+            if (clienteSuggestionsDiv) clienteSuggestionsDiv.style.display = 'none';
+        }
+    });
+
+    if (addNewClientBtn) {
+        addNewClientBtn.addEventListener('click', () => window.open('clientes.html', '_blank'));
+    }
 
     inicializarPagina();
 });

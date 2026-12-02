@@ -1,10 +1,11 @@
-// js/visualizar_atendimento.js
+// js/visualizar_atendimento.js (Com busca dinâmica do cliente por clienteId)
 
 document.addEventListener('DOMContentLoaded', function () {
 
     const db = firebase.firestore();
     let atendimentoData = null;
     let atendimentoId = null; // Armazena o ID do documento
+    let clienteNomeAtual = 'Cliente'; // Guarda o nome atualizado para tela e nome do PDF
 
     const getAtendimentoId = () => {
         const params = new URLSearchParams(window.location.search);
@@ -27,11 +28,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
             atendimentoData = doc.data();
 
+            // Busca o nome atualizado na coleção 'clientes' pelo clienteId (com fallback para registros antigos)
+            clienteNomeAtual = atendimentoData.clienteNome || 'Cliente não encontrado';
+            if (atendimentoData.clienteId) {
+                const clienteDoc = await db.collection('clientes').doc(atendimentoData.clienteId).get();
+                if (clienteDoc.exists && clienteDoc.data().nome) {
+                    clienteNomeAtual = clienteDoc.data().nome;
+                }
+            }
+
             // Preenche todos os campos
             document.getElementById('data-geracao').innerText = new Date().toLocaleDateString('pt-BR');
-            document.getElementById('cliente-nome').innerText = atendimentoData.clienteNome;
-            document.getElementById('data-atendimento').innerText = atendimentoData.dataConclusao.toDate().toLocaleDateString('pt-BR');
-            document.getElementById('atendimento-status').innerText = atendimentoData.status;
+            document.getElementById('cliente-nome').innerText = clienteNomeAtual;
+            document.getElementById('data-atendimento').innerText = atendimentoData.dataConclusao
+                ? atendimentoData.dataConclusao.toDate().toLocaleDateString('pt-BR')
+                : 'N/A';
+            document.getElementById('atendimento-status').innerText = atendimentoData.status || 'N/A';
             document.getElementById('problema-reportado').innerText = atendimentoData.problema || "Não informado";
             document.getElementById('solucao-aplicada').innerText = atendimentoData.solucao || "Não informada";
             document.getElementById('observacoes').innerText = atendimentoData.observacoes || "Nenhuma";
@@ -50,7 +62,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             document.getElementById('horas-mo').innerText = atendimentoData.maoDeObraHoras || 0;
             document.getElementById('valor-mo').innerText = (atendimentoData.maoDeObraValor || 0).toFixed(2);
-            document.getElementById('valor-total').innerText = atendimentoData.valorTotal.toFixed(2);
+            document.getElementById('valor-total').innerText = (atendimentoData.valorTotal || 0).toFixed(2);
 
             const editBtn = document.getElementById('editar-atendimento-btn');
             if (editBtn) {
@@ -63,7 +75,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     };
 
-    // ▼▼▼ FUNÇÃO GERAR PDF MOVIDA PARA DENTRO DO ESCOPO CORRETO ▼▼▼
     const gerarPDF = () => {
         if (!atendimentoData) {
             alert("Os dados do atendimento ainda não foram carregados.");
@@ -71,17 +82,20 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const element = document.getElementById('atendimento-container');
+        const nomeArquivo = clienteNomeAtual.trim().replace(/\s+/g, '-');
         const opt = {
             margin: 0.5,
-            filename: `Atendimento-${atendimentoData.clienteNome.replace(/\s+/g, '-')}.pdf`,
+            filename: `Atendimento-${nomeArquivo}.pdf`,
             image: { type: 'jpeg', quality: 0.98 },
             html2canvas: { scale: 2 },
             jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
         };
         const btn = document.getElementById('gerar-pdf-btn');
-        btn.disabled = true; btn.innerText = 'Gerando...';
+        btn.disabled = true;
+        btn.innerText = 'Gerando...';
         html2pdf().set(opt).from(element).save().then(() => {
-            btn.disabled = false; btn.innerText = 'Gerar PDF';
+            btn.disabled = false;
+            btn.innerText = 'Gerar PDF';
         });
     };
 
